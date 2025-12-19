@@ -6,7 +6,6 @@ export async function POST(req: Request) {
   try {
     const { name, email, message } = await req.json();
 
-    // ✅ Log for confirmation
     console.log("Contact form submission received:", { name, email, message });
 
     if (!name || !email || !message) {
@@ -15,22 +14,21 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
     console.log("EMAIL_USER:", process.env.EMAIL_USER ? "Loaded" : "Missing");
     console.log("EMAIL_PASS:", process.env.EMAIL_PASS ? "Loaded" : "Missing");
 
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.error("CRITICAL: EMAIL_USER or EMAIL_PASS environment variables are missing.");
       return NextResponse.json(
         {
           success: false,
-          message: "Email service is not configured. Please add EMAIL_USER and EMAIL_PASS to your .env.local file.",
-          details: "Missing credentials"
+          message: "Email service not configured",
+          details: "Missing EMAIL_USER or EMAIL_PASS",
         },
         { status: 503 }
       );
     }
 
-    // ✅ Nodemailer SMTP Transporter
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
       port: 465,
@@ -41,25 +39,32 @@ export async function POST(req: Request) {
       },
     });
 
+    // ✅ SMTP verification (typed safely)
     try {
-      // ✅ Verify connection configuration
       await transporter.verify();
-    } catch (authError: any) {
-      console.error("SMTP Verification Error:", authError);
+    } catch (authError: unknown) {
+      if (authError instanceof Error) {
+        console.error("SMTP Verification Error:", authError.message);
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Email authentication failed",
+            details: authError.message.includes("535-5.7.8")
+              ? "Invalid login. Use Gmail App Password."
+              : authError.message,
+          },
+          { status: 401 }
+        );
+      }
+
       return NextResponse.json(
-        {
-          success: false,
-          message: "Email authentication failed.",
-          details: authError.message.includes("535-5.7.8")
-            ? "Invalid login. Please ensure you are using a Gmail App Password, not your account password."
-            : authError.message
-        },
+        { success: false, message: "SMTP verification failed" },
         { status: 401 }
       );
     }
 
-    // ✅ Email to YOU
-    const mailOptions = {
+    // 📩 Mail to you
+    await transporter.sendMail({
       from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
       to: process.env.EMAIL_USER,
       subject: `📩 New Contact from ${name}`,
@@ -69,61 +74,39 @@ export async function POST(req: Request) {
         <p><b>Email:</b> ${email}</p>
         <p><b>Message:</b></p>
         <p>${message}</p>
-        <hr/>
-        <small>Portfolio Contact Form</small>
       `,
-    };
+    });
 
-    await transporter.sendMail(mailOptions);
-
-    // ✅ Auto Reply to User
+    // 🤖 Auto reply
     await transporter.sendMail({
       from: `"Manas Kumar" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Thank you for contacting me!",
       html: `
-        <div style="font-family: Arial, sans-serif; background-color: #f6f6f6; padding: 30px;">
-          <div style="max-width: 600px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-            
-            <div style="background: linear-gradient(to right, #4f46e5, #3b82f6); padding: 20px; text-align: center; color: #ffffff;">
-              <h1 style="margin: 0; font-size: 22px;">Thank You for Reaching Out!</h1>
-            </div>
-
-            <div style="padding: 20px; color: #333;">
-              <p>Hi <b>${name}</b>,</p>
-              <p>Thank you for contacting me! I have received your message:</p>
-              
-              <div style="background-color:#f3f4f6; padding:15px; border-left:4px solid #3b82f6; margin: 15px 0; border-radius: 5px;">
-                ${message}
-              </div>
-
-              <p>I appreciate you taking the time to reach out. I will connect with you shortly.</p>
-              
-              <p style="margin-top: 20px;">Best regards,</p>
-              <p style="font-weight: bold; color:#4f46e5;">Manas Kumar</p>
-            </div>
-
-            <div style="background:#f3f4f6; padding:15px; text-align:center; font-size:12px; color:#666;">
-              <p>© ${new Date().getFullYear()} Manas Kumar | All rights reserved</p>
-              <p>This is an automated response from my portfolio contact form.</p>
-            </div>
-          </div>
-        </div>
+        <p>Hi <b>${name}</b>,</p>
+        <p>Thanks for reaching out. I’ve received your message and will get back to you shortly.</p>
+        <p><b>Your message:</b></p>
+        <blockquote>${message}</blockquote>
+        <p>Best regards,<br/>Manas Kumar</p>
+        <small>Automated reply from portfolio contact form</small>
       `,
     });
 
     return NextResponse.json({
       success: true,
-      message: "Message sent & reply emailed!",
+      message: "Message sent & auto-reply delivered!",
     });
-  } catch (error: any) {
-    console.error("Contact API Error:", error);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error("Contact API Error:", error.message);
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json(
-      {
-        success: false,
-        message: "Failed to process contact request.",
-        details: error.message
-      },
+      { success: false, message: "Unknown server error" },
       { status: 500 }
     );
   }
