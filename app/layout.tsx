@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-// import MainLayout from "@/components/main-layout"; // Removing MainLayout usage
 import Navbar from "@/components/Navbar";
 import CursorGlow from "@/components/CursorGlow";
 import BackgroundElements from "@/components/BackgroundElements";
@@ -20,20 +19,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ermanas.in'),
-  title: "Manas Kumar – Senior Full Stack Developer | Next.js, Node.js, AWS",
-  description: "Senior Full Stack Developer specializing in scalable web applications using Next.js, Node.js, NestJS, and AWS. Explore projects, experience, and case studies.",
-  keywords: ["Full Stack Developer", "Next.js Developer", "Node.js Developer", "Backend Engineer", "NestJS", "AWS", "MERN Stack"],
+  metadataBase: new URL('https://www.ermanas.in'),
+  title: "Manas Kumar | Full Stack Developer | Next.js & Node.js Developer",
+  description: "Manas Kumar is a Full Stack Developer specializing in Next.js, React.js, Node.js, MongoDB, AWS and modern web applications. Explore projects, experience and portfolio.",
+  keywords: [
+    "Manas Kumar",
+    "Manas Kumar Full Stack Developer",
+    "Manas Kumar Node.js Developer",
+    "Manas Kumar Next.js Developer",
+    "Manas Kumar Portfolio",
+    "Manas Kumar Noida",
+    "Full Stack Developer India",
+    "MERN Stack Developer"
+  ],
   authors: [{ name: "Manas Kumar" }],
   creator: "Manas Kumar",
   publisher: "Manas Kumar",
   alternates: {
-    canonical: "https://ermanas.in",
+    canonical: "https://www.ermanas.in",
   },
   openGraph: {
-    title: "Manas Kumar – Senior Full Stack Developer | Next.js, Node.js, AWS",
-    description: "Senior Full Stack Developer specializing in scalable web applications using Next.js, Node.js, NestJS, and AWS.",
-    url: "https://ermanas.in",
+    title: "Manas Kumar | Full Stack Developer",
+    description: "Full Stack Developer specializing in Next.js, React.js, Node.js and AWS.",
+    url: "https://www.ermanas.in",
     siteName: "Manas Kumar Portfolio",
     locale: "en_US",
     type: "website",
@@ -41,8 +49,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Manas Kumar – Senior Full Stack Developer | Next.js, Node.js, AWS",
-    description: "Senior Full Stack Developer specializing in scalable web applications using Next.js, Node.js, NestJS, and AWS.",
+    title: "Manas Kumar | Full Stack Developer",
+    description: "Portfolio of Manas Kumar, Full Stack Developer specializing in Next.js and Node.js.",
     images: ["/og-image.png"],
   },
   robots: {
@@ -59,8 +67,25 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground overflow-x-hidden selection:bg-primary selection:text-primary-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black text-foreground overflow-x-hidden selection:bg-primary selection:text-primary-foreground`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "Manas Kumar",
+              "jobTitle": "Full Stack Developer",
+              "url": "https://www.ermanas.in",
+              "email": "manas@techsunset.com",
+              "sameAs": [
+                "https://github.com/manaskumar9926",
+                "https://www.linkedin.com/in/manas-kumar-6a831b1a0/"
+              ]
+            })
+          }}
+        />
         <CursorGlow />
         <BackgroundElements />
         <Navbar />

@@ -1,13 +1,15 @@
 import Hero from '@/components/Hero'
 import About from '@/components/About'
+import TechStack from '@/components/TechStack'
 import Work from '@/components/work'
 import Resume from '@/components/resume'
+import SkillsGrid from '@/components/SkillsGrid'
 import Contact from '@/components/contact'
 import React from 'react'
 
 const page = () => {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col bg-transparent text-white min-h-screen">
       <section id="home">
         <Hero />
       </section>
@@ -16,7 +18,11 @@ const page = () => {
         <About />
       </section>
 
-      <section id="work" className="bg-secondary/20">
+      <section id="tech-stack">
+        <TechStack />
+      </section>
+
+      <section id="work">
         <Work />
       </section>
 
@@ -24,7 +30,11 @@ const page = () => {
         <Resume />
       </section>
 
-      <section id="contact" className="bg-secondary/20">
+      <section id="skills">
+        <SkillsGrid />
+      </section>
+
+      <section id="contact">
         <Contact />
       </section>
     </div>

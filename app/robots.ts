@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
             userAgent: '*',
             allow: '/',
         },
-        sitemap: 'https://ermanas.in/sitemap.xml',
+        sitemap: 'https://www.ermanas.in/sitemap.xml',
     }
 }
