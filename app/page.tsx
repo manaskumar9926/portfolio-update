@@ -33,7 +33,7 @@ export default async function HomePage() {
     date: formatBlogDate(post.publishedAt),
     title: stripStega(post.title),
     excerpt: stripStega(post.excerpt),
-    cover: getSanityImageUrl(post.mainImage, { width: 800, height: 475 }) || '/images/blog-threejs.jpg',
+    cover: getSanityImageUrl(post.mainImage, { width: 800, height: 475 }) || '/images/blog-threejs.webp',
     tag: stripStega(post.categories?.[0]?.title) || 'Article',
   }))
 

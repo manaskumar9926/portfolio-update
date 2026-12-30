@@ -250,7 +250,7 @@ export default function Contact() {
           >
             <div className="relative w-[220px] sm:w-[250px] aspect-[4/3]">
               <Image
-                src="/images/glass-envelope.jpg"
+                src="/images/glass-envelope.webp"
                 alt="Translucent 3D glass envelope"
                 fill
                 sizes="250px"

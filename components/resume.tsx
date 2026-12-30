@@ -74,7 +74,7 @@ export default function Resume() {
             >
               <div className="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[4/3]">
                 <Image
-                  src="/images/journey-laptop.jpg"
+                  src="/images/journey-laptop.webp"
                   alt="Minimalist dark aluminum laptop floating over a frosted glass disc"
                   fill
                   sizes="(max-width: 768px) 330px, 360px"

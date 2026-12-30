@@ -47,6 +47,14 @@ async function readBoundedText(req: Request, maxBytes: number): Promise<string> 
 
 export async function POST(req: Request) {
   try {
+    const contentType = req.headers.get('content-type') || ''
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return NextResponse.json(
+        { success: false, message: 'Content-Type must be application/json.' },
+        { status: 415 }
+      )
+    }
+
     const contentLength = Number(req.headers.get('content-length') || '0')
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
       return NextResponse.json(

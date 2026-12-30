@@ -33,7 +33,7 @@ export default function Hero({
       <div className="relative min-h-[680px] sm:min-h-[760px] lg:min-h-[820px] flex flex-col justify-center">
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
           <Image
-            src="/images/hero-sculpture.jpg"
+            src="/images/hero-sculpture.webp"
             alt="Abstract 3D metallic infinity sculpture floating over dark volcanic rock"
             fill
             priority
