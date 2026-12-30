@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 20% 3%;
+    --foreground: 220 20% 98%;
+    --card: 240 20% 6%;
+    --card-foreground: 220 20% 98%;
+    --popover: 240 20% 6%;
+    --popover-foreground: 220 20% 98%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 33% 14%;
+    --secondary-foreground: 220 20% 98%;
+    --muted: 228 24% 16%;
+    --muted-foreground: 220 14% 65%;
+    --accent: 239 84% 67%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 20% 18%;
+    --input: 228 20% 18%;
+    --ring: 239 84% 67%;
+    --radius: 0.75rem;
+
+    /* Signature surface palette */
+    --surface-void: #06060a;
+    --surface-dark: #0c0d13;
+    --surface-light: #f6f7fc;
+    --accent-indigo: #6366f1;
+    --accent-periwinkle: #818cf8;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--surface-void);
+    color: #f8fafc;
+    font-family: var(--font-plus-jakarta), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-indigo-gradient {
+    background: linear-gradient(135deg, #8b88ff 0%, #6366f1 55%, #5b5fe6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-indigo-gradient-light {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 65%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-silver-gradient {
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass-badge-light {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(238, 240, 252, 0.72));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 20px 40px -12px rgba(30, 27, 75, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .tech-tile-light {
+    background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow:
+      0 12px 28px -12px rgba(15, 23, 42, 0.08),
+      0 2px 6px rgba(15, 23, 42, 0.03);
+  }
+
+  .project-card-highlight {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f6fc 100%);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.95),
+      0 20px 60px -12px rgba(129, 140, 248, 0.42),
+      0 0 36px rgba(255, 255, 255, 0.14);
+  }
+
+  /* Refined frosted glass surfaces for navigation */
+  .nav-glass-pill {
+    background: rgba(14, 15, 22, 0.52);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-glass-bar {
+    background: rgba(12, 13, 20, 0.76);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 10px 30px -12px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  .nav-active-pill {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
