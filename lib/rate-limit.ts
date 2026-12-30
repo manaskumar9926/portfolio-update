@@ -104,6 +104,35 @@ function checkMemoryRateLimit(
   }
 }
 
+async function runUpstashPipeline(
+  pipelineUrl: string,
+  restToken: string,
+  commands: (string | number)[][],
+  timeoutMs: number
+): Promise<Array<{ result?: unknown; error?: string }>> {
+  const response = await fetch(pipelineUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${restToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(commands),
+    signal: AbortSignal.timeout(timeoutMs),
+    cache: 'no-store',
+  })
+
+  if (!response.ok) {
+    throw new Error(`Upstash REST returned HTTP ${response.status}`)
+  }
+
+  const data: unknown = await response.json()
+  if (!Array.isArray(data) || data.length !== commands.length) {
+    throw new Error('Unexpected Upstash pipeline response shape')
+  }
+
+  return data as Array<{ result?: unknown; error?: string }>
+}
+
 async function checkUpstashRateLimit(
   key: string,
   restUrl: string,
@@ -112,46 +141,63 @@ async function checkUpstashRateLimit(
   windowMs = WINDOW_MS
 ): Promise<RateLimitResult> {
   const pipelineUrl = `${restUrl.replace(/\/$/, '')}/pipeline`
-  const response = await fetch(pipelineUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${restToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify([
+  const data = await runUpstashPipeline(
+    pipelineUrl,
+    restToken,
+    [
       ['INCR', key],
       ['PTTL', key],
-    ]),
-    signal: AbortSignal.timeout(2500),
-    cache: 'no-store',
-  })
+    ],
+    2500
+  )
 
-  if (!response.ok) {
-    throw new Error(`Upstash REST returned HTTP ${response.status}`)
+  if (data[0]?.error) {
+    throw new Error(`Upstash INCR error: ${data[0].error}`)
+  }
+  if (data[1]?.error) {
+    throw new Error(`Upstash PTTL error: ${data[1].error}`)
   }
 
-  const data = (await response.json()) as Array<{ result?: unknown; error?: string }>
   const count = Number(data[0]?.result)
   let pttl = Number(data[1]?.result)
 
-  if (!Number.isFinite(count)) {
+  if (!Number.isFinite(count) || count < 1) {
     throw new Error('Unexpected Upstash INCR response')
   }
 
-  // Set TTL on first hit or if the key exists without an expiration
+  // Ensure TTL is always set and verified on first hit or if the key has no expiration
   if (count === 1 || !Number.isFinite(pttl) || pttl < 0) {
-    const expireRes = await fetch(pipelineUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${restToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify([['PEXPIRE', key, windowMs]]),
-      signal: AbortSignal.timeout(2000),
-      cache: 'no-store',
-    })
-    if (expireRes.ok) {
-      pttl = windowMs
+    let ttlVerified = false
+    try {
+      const expireData = await runUpstashPipeline(
+        pipelineUrl,
+        restToken,
+        [['PEXPIRE', key, windowMs]],
+        2000
+      )
+      const expireItem = expireData[0]
+      if (!expireItem?.error && Number(expireItem?.result) === 1) {
+        ttlVerified = true
+        pttl = windowMs
+      } else {
+        throw new Error(
+          expireItem?.error
+            ? `Upstash PEXPIRE error: ${expireItem.error}`
+            : `Upstash PEXPIRE returned ${String(expireItem?.result)}`
+        )
+      }
+    } catch (expireErr) {
+      // Avoid leaving a brand-new key permanently in Redis without an expiration
+      if (count === 1) {
+        await runUpstashPipeline(pipelineUrl, restToken, [['DEL', key]], 1500).catch(
+          () => undefined
+        )
+      }
+      throw expireErr
+    }
+
+    if (!ttlVerified) {
+      throw new Error('Upstash PEXPIRE TTL verification failed')
     }
   }
 
