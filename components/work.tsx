@@ -30,9 +30,9 @@ const projects: ProjectItem[] = [
     description:
       'Worked on the e-commerce platform for FlowerAura, focused on real-time inventory synchronization and dependable API performance across peak ordering cycles.',
     problem:
-      'Keeping logistics and inventory synchronized with responsive checkout flows across a large catalog and 400+ cities.',
+      'Keeping logistics and inventory synchronized with responsive checkout flows across a large, frequently updated catalog.',
     solution:
-      'Used a distributed message-queue architecture to handle peak traffic and keep API response times fast.',
+      'Used a distributed message-queue architecture to handle peak traffic and keep API response times consistent.',
     tech: ['Next.js', 'Node.js', 'MongoDB', 'AWS'],
     thumb: '/images/proj-floweraura.webp',
     url: 'https://www.floweraura.com',
@@ -47,7 +47,7 @@ const projects: ProjectItem[] = [
     problem:
       'Rendering detailed 3D interior design assets in the browser without slowing down UI responsiveness.',
     solution:
-      'Optimized WebGL rendering pipelines and asset compression, improving designer layout speeds by 30%.',
+      'Optimized WebGL rendering pipelines and asset compression to keep interactive room layouts responsive in the browser.',
     tech: ['React', 'Three.js', 'Redux', 'Node.js'],
     thumb: '/images/proj-livspace.webp',
     url: 'https://www.livspace.com',
@@ -58,11 +58,11 @@ const projects: ProjectItem[] = [
     name: 'Ugaoo',
     shortDescription: 'Headless Next.js D2C storefront and scheduling API for plant care.',
     description:
-      'Built a headless Next.js D2C storefront for Ugaoo, modernizing nursery catalog browsing and recurring plant-care scheduling.',
+      'Contributed to a headless Next.js D2C storefront for Ugaoo, modernizing nursery catalog browsing and recurring plant-care scheduling.',
     problem:
       'Fragmented nursery catalogs and legacy commerce flows making browsing and repeat engagement harder to maintain.',
     solution:
-      'Shipped a headless Next.js storefront paired with a custom scheduler API, improving customer retention by 25%.',
+      'Shipped a headless Next.js storefront paired with a custom scheduler API to streamline browsing and repeat plant-care reminders.',
     tech: ['Next.js', 'Tailwind CSS', 'Mongoose', 'AWS'],
     thumb: '/images/proj-ugaoo.webp',
     url: 'https://www.ugaoo.com',
