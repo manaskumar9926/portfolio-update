@@ -22,14 +22,18 @@ export interface RawAvailabilityDocument {
   workPreference?: string | null
 }
 
+/**
+ * Conservative fallback used when Sanity is unavailable or unconfigured.
+ * Never falsely advertises open availability during a CMS outage.
+ */
 export const DEFAULT_AVAILABILITY: AvailabilityStatus = {
-  isAvailable: true,
-  statusLabel: 'Open to Opportunities',
-  statusMessage: 'Available for New Opportunities.',
+  isAvailable: false,
+  statusLabel: 'Availability Pending',
+  statusMessage: 'Connect via email or the contact form to discuss opportunities.',
   experience: '4+ Years',
   preferredRoles: 'Node.js / Full Stack Developer',
-  noticePeriod: '15 Days or Less',
-  preferredLocation: 'Anywhere in India',
+  noticePeriod: 'To be confirmed',
+  preferredLocation: 'India',
   workPreference: 'To be confirmed',
 }
 
@@ -37,21 +41,19 @@ export function resolveAvailability(
   raw?: RawAvailabilityDocument | null
 ): AvailabilityStatus {
   const isAvailable =
-    typeof raw?.isAvailable === 'boolean'
-      ? raw.isAvailable
-      : DEFAULT_AVAILABILITY.isAvailable
+    typeof raw?.isAvailable === 'boolean' ? raw.isAvailable : false
 
   const customLabel = stripStega(raw?.statusLabel)
   const statusLabel = customLabel
     ? customLabel
     : isAvailable
-      ? DEFAULT_AVAILABILITY.statusLabel
+      ? 'Open to Opportunities'
       : 'Currently Unavailable'
 
   const statusMessage =
     stripStega(raw?.statusMessage) ||
     (isAvailable
-      ? DEFAULT_AVAILABILITY.statusMessage
+      ? 'Available for New Opportunities.'
       : 'Not actively exploring new roles right now, feel free to connect for future opportunities.')
 
   return {
@@ -63,7 +65,7 @@ export function resolveAvailability(
       stripStega(raw?.preferredRoles) || DEFAULT_AVAILABILITY.preferredRoles,
     noticePeriod:
       stripStega(raw?.noticePeriod) ||
-      (isAvailable ? DEFAULT_AVAILABILITY.noticePeriod : 'Currently Unavailable'),
+      (isAvailable ? 'To be confirmed' : 'Currently Unavailable'),
     preferredLocation:
       stripStega(raw?.preferredLocation) ||
       DEFAULT_AVAILABILITY.preferredLocation,

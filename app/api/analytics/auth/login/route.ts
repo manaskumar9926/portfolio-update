@@ -28,6 +28,7 @@ export async function POST(req: Request) {
       prefix: 'analytics:login',
       maxRequests: 5,
       windowMs: 10 * 60 * 1000,
+      onError: 'fail-closed',
     })
     if (rate.limited) {
       return NextResponse.json(

@@ -45,9 +45,15 @@ export async function POST(req: Request) {
       return new NextResponse(null, { status: 204 })
     }
 
-    if (!isMongoConfigured()) {
-      // Silently accept so public visitors never encounter console errors before DB setup
-      return NextResponse.json({ ok: true, stored: false }, { status: 202 })
+    const mediaType = (req.headers.get('content-type') || '')
+      .split(';')[0]
+      .trim()
+      .toLowerCase()
+    if (mediaType !== 'application/json') {
+      return NextResponse.json(
+        { ok: false, message: 'Content-Type must be application/json.' },
+        { status: 415 }
+      )
     }
 
     const ip = getValidatedClientIp(req)
@@ -84,6 +90,11 @@ export async function POST(req: Request) {
     const safePath = sanitizeAnalyticsPath(path)
     if (safePath.startsWith('/admin')) {
       return new NextResponse(null, { status: 204 })
+    }
+
+    if (!isMongoConfigured()) {
+      // Silently accept valid payloads before DB setup so public visitors see no console errors
+      return NextResponse.json({ ok: true, stored: false }, { status: 202 })
     }
 
     const source = classifyTrafficSource(referrer, utmSource)

@@ -28,6 +28,11 @@ export default function Modal({
   const panelRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const triggerElementRef = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) return
@@ -66,7 +71,7 @@ export default function Modal({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
-        onClose()
+        onCloseRef.current()
         return
       }
 
@@ -106,7 +111,7 @@ export default function Modal({
       triggerElementRef.current?.focus({ preventScroll: true })
       triggerElementRef.current = null
     }
-  }, [open, onClose])
+  }, [open])
 
   return (
     <AnimatePresence>

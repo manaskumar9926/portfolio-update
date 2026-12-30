@@ -19,7 +19,7 @@ export interface ProjectItem {
   tech: string[]
   thumb: string
   url: string
-  github: string
+  github?: string
 }
 
 const projects: ProjectItem[] = [
@@ -36,7 +36,6 @@ const projects: ProjectItem[] = [
     tech: ['Next.js', 'Node.js', 'MongoDB', 'AWS'],
     thumb: '/images/proj-floweraura.webp',
     url: 'https://www.floweraura.com',
-    github: 'https://github.com/manaskumar9926',
   },
   {
     id: 'livspace',
@@ -51,7 +50,6 @@ const projects: ProjectItem[] = [
     tech: ['React', 'Three.js', 'Redux', 'Node.js'],
     thumb: '/images/proj-livspace.webp',
     url: 'https://www.livspace.com',
-    github: 'https://github.com/manaskumar9926',
   },
   {
     id: 'ugaoo',
@@ -66,7 +64,6 @@ const projects: ProjectItem[] = [
     tech: ['Next.js', 'Tailwind CSS', 'Mongoose', 'AWS'],
     thumb: '/images/proj-ugaoo.webp',
     url: 'https://www.ugaoo.com',
-    github: 'https://github.com/manaskumar9926',
   },
   {
     id: 'amoeba',
@@ -81,7 +78,6 @@ const projects: ProjectItem[] = [
     tech: ['React', 'Node.js', 'MongoDB', 'Express'],
     thumb: '/images/proj-amoeba.webp',
     url: 'https://www.amoebaproductions.in',
-    github: 'https://github.com/manaskumar9926',
   },
 ]
 
@@ -347,15 +343,17 @@ export default function Work() {
                 <ExternalLink className="w-4 h-4" />
                 <span>Visit Live Site</span>
               </a>
-              <a
-                href={selectedProject.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/20 bg-white/5 text-white font-medium text-sm hover:bg-white/10 transition-colors"
-              >
-                <Github className="w-4 h-4" />
-                <span>GitHub Profile</span>
-              </a>
+              {selectedProject.github && (
+                <a
+                  href={selectedProject.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/20 bg-white/5 text-white font-medium text-sm hover:bg-white/10 transition-colors"
+                >
+                  <Github className="w-4 h-4" />
+                  <span>View Repository</span>
+                </a>
+              )}
             </div>
           </div>
         )}

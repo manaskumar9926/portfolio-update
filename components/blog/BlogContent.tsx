@@ -4,8 +4,30 @@ import Link from 'next/link'
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import type { ArticleBodyNode, CodeBlockValue, SanityImage, TableBlockValue, TocHeading } from '@/sanity/lib/types'
 import { getSanityImageUrl } from '@/sanity/lib/image'
-import { isExternalHref, slugifyHeading, stripStega } from '@/sanity/lib/utils'
+import { slugifyHeading, stripStega } from '@/sanity/lib/utils'
 import CodeBlock from './CodeBlock'
+
+function sanitizeHref(raw: unknown): { href: string; external: boolean } | null {
+  if (typeof raw !== 'string') return null
+  const cleaned = stripStega(raw)
+  if (!cleaned) return null
+
+  // Allow safe internal relative paths (reject protocol-relative "//") and hash links
+  if ((cleaned.startsWith('/') && !cleaned.startsWith('//')) || cleaned.startsWith('#')) {
+    return { href: cleaned, external: false }
+  }
+
+  try {
+    const parsed = new URL(cleaned)
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return { href: parsed.toString(), external: true }
+    }
+  } catch {
+    return null
+  }
+
+  return null
+}
 
 interface BlogContentProps {
   body?: ArticleBodyNode[]
@@ -111,12 +133,15 @@ export default function BlogContent({ body, headings }: BlogContentProps) {
         </code>
       ),
       link: ({ value, children }) => {
-        const href = typeof value?.href === 'string' ? value.href : '#'
-        const openBlank = value?.blank !== false && isExternalHref(href)
+        const safe = sanitizeHref(value?.href)
+        if (!safe) {
+          return <span>{children}</span>
+        }
+        const openBlank = value?.blank !== false && safe.external
         if (openBlank) {
           return (
             <a
-              href={href}
+              href={safe.href}
               target="_blank"
               rel="noopener noreferrer"
               className="text-indigo-300 underline decoration-indigo-400/50 underline-offset-4 hover:text-white hover:decoration-white transition-colors"
@@ -127,7 +152,7 @@ export default function BlogContent({ body, headings }: BlogContentProps) {
         }
         return (
           <Link
-            href={href}
+            href={safe.href}
             className="text-indigo-300 underline decoration-indigo-400/50 underline-offset-4 hover:text-white hover:decoration-white transition-colors"
           >
             {children}

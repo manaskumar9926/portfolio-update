@@ -12,7 +12,7 @@ export interface RateLimitResult {
   limited: boolean
   remaining: number
   resetSeconds: number
-  backend: 'upstash' | 'memory-fallback'
+  backend: 'upstash' | 'memory-fallback' | 'fail-closed'
 }
 
 /**
@@ -51,13 +51,35 @@ function hashIpKey(ip: string, prefix = 'contact:rl'): string {
   return `${prefix}:${digest}`
 }
 
+function pruneMemoryStore(now: number, windowMs: number) {
+  for (const [entryKey, timestamps] of memoryStore.entries()) {
+    const valid = timestamps.filter((ts) => now - ts < windowMs)
+    if (valid.length === 0) memoryStore.delete(entryKey)
+    else memoryStore.set(entryKey, valid)
+  }
+}
+
 function checkMemoryRateLimit(
   key: string,
   maxRequests = MAX_REQUESTS,
   windowMs = WINDOW_MS
 ): RateLimitResult {
   const now = Date.now()
-  const recent = (memoryStore.get(key) || []).filter((ts) => now - ts < windowMs)
+  const existing = memoryStore.get(key)
+  const recent = (existing || []).filter((ts) => now - ts < windowMs)
+
+  // Enforce strict upper bound before inserting a brand-new key
+  if (!existing && memoryStore.size >= MAX_MEMORY_KEYS) {
+    pruneMemoryStore(now, windowMs)
+    while (memoryStore.size >= MAX_MEMORY_KEYS) {
+      const oldestKey = memoryStore.keys().next().value
+      if (oldestKey === undefined) break
+      memoryStore.delete(oldestKey)
+    }
+  }
+
+  // Refresh insertion order so eviction behaves as LRU/FIFO
+  if (existing) memoryStore.delete(key)
 
   if (recent.length >= maxRequests) {
     const oldest = recent[0]
@@ -73,14 +95,6 @@ function checkMemoryRateLimit(
 
   recent.push(now)
   memoryStore.set(key, recent)
-
-  if (memoryStore.size > MAX_MEMORY_KEYS) {
-    for (const [entryKey, timestamps] of memoryStore.entries()) {
-      const valid = timestamps.filter((ts) => now - ts < windowMs)
-      if (valid.length === 0) memoryStore.delete(entryKey)
-      else memoryStore.set(entryKey, valid)
-    }
-  }
 
   return {
     limited: false,
@@ -153,16 +167,23 @@ async function checkUpstashRateLimit(
 }
 
 /**
- * Reusable serverless rate limiter backed by Upstash Redis REST API
- * with bounded in-memory fallback. Never persists raw IP addresses.
+ * Reusable serverless rate limiter backed by Upstash Redis REST API.
+ * - `onError: 'memory-fallback'` (default) keeps public endpoints available with strict bounded local limiting.
+ * - `onError: 'fail-closed'` rejects requests when Upstash is configured but unreachable (ideal for auth/login).
  */
 export async function checkRateLimit(
   ip: string,
-  options?: { prefix?: string; maxRequests?: number; windowMs?: number }
+  options?: {
+    prefix?: string
+    maxRequests?: number
+    windowMs?: number
+    onError?: 'memory-fallback' | 'fail-closed'
+  }
 ): Promise<RateLimitResult> {
   const prefix = options?.prefix ?? 'contact:rl'
   const maxRequests = options?.maxRequests ?? MAX_REQUESTS
   const windowMs = options?.windowMs ?? WINDOW_MS
+  const onError = options?.onError ?? 'memory-fallback'
   const key = hashIpKey(ip, prefix)
   const restUrl = process.env.UPSTASH_REDIS_REST_URL?.trim()
   const restToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
@@ -171,7 +192,7 @@ export async function checkRateLimit(
     if (!warnedMissingRedis && process.env.NODE_ENV === 'production') {
       warnedMissingRedis = true
       console.warn(
-        '[rate-limit] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN not configured; using per-instance memory fallback.'
+        '[rate-limit] UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN not configured; using bounded per-instance memory fallback.'
       )
     }
     return checkMemoryRateLimit(key, maxRequests, windowMs)
@@ -181,9 +202,17 @@ export async function checkRateLimit(
     return await checkUpstashRateLimit(key, restUrl, restToken, maxRequests, windowMs)
   } catch (error) {
     console.error(
-      '[rate-limit] Upstash check failed, falling back to memory limiter:',
+      `[rate-limit] Upstash check failed (policy=${onError}):`,
       error instanceof Error ? error.message : 'Unknown error'
     )
+    if (onError === 'fail-closed') {
+      return {
+        limited: true,
+        remaining: 0,
+        resetSeconds: 60,
+        backend: 'fail-closed',
+      }
+    }
     return checkMemoryRateLimit(key, maxRequests, windowMs)
   }
 }
