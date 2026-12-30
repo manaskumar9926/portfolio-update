@@ -9,12 +9,16 @@ import { trackEvent } from '@/lib/analytics-client'
  * recruiter engagement clicks (resume download, email, LinkedIn, GitHub).
  * Completely skips `/admin` routes and never collects personal info.
  */
+function isAdminPath(path: string): boolean {
+  return path === '/admin' || path.startsWith('/admin/')
+}
+
 export default function AnalyticsTracker() {
   const pathname = usePathname()
   const lastTrackedPathRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith('/admin')) return
+    if (!pathname || isAdminPath(pathname)) return
     if (lastTrackedPathRef.current === pathname) return
     lastTrackedPathRef.current = pathname
 
@@ -35,7 +39,7 @@ export default function AnalyticsTracker() {
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
       const currentPath = window.location.pathname
-      if (currentPath.startsWith('/admin')) return
+      if (isAdminPath(currentPath)) return
 
       const target = event.target as HTMLElement | null
       const anchor = target?.closest('a[href]') as HTMLAnchorElement | null

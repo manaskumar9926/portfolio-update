@@ -88,7 +88,7 @@ export async function POST(req: Request) {
 
     const { event, path, sessionId, referrer, utmSource, label } = parsed.data
     const safePath = sanitizeAnalyticsPath(path)
-    if (safePath.startsWith('/admin')) {
+    if (safePath === '/admin' || safePath.startsWith('/admin/')) {
       return new NextResponse(null, { status: 204 })
     }
 

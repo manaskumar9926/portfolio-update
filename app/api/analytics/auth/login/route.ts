@@ -10,6 +10,35 @@ import {
 } from '@/lib/analytics-auth'
 import { checkRateLimit, getValidatedClientIp } from '@/lib/rate-limit'
 
+const MAX_BODY_BYTES = 1_024
+const MAX_PASSWORD_LENGTH = 256
+
+async function readBoundedText(req: Request, maxBytes: number): Promise<string | null> {
+  if (!req.body) {
+    const text = await req.text()
+    return Buffer.byteLength(text, 'utf8') > maxBytes ? null : text
+  }
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      total += value.byteLength
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {})
+        return null
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+
 export async function POST(req: Request) {
   try {
     if (!isAnalyticsAuthConfigured()) {
@@ -20,6 +49,17 @@ export async function POST(req: Request) {
             'Analytics admin authentication is not configured yet. Add ANALYTICS_ADMIN_PASSWORD and ANALYTICS_SESSION_SECRET.',
         },
         { status: 503 }
+      )
+    }
+
+    const mediaType = (req.headers.get('content-type') || '')
+      .split(';')[0]
+      .trim()
+      .toLowerCase()
+    if (mediaType !== 'application/json') {
+      return NextResponse.json(
+        { success: false, message: 'Content-Type must be application/json.' },
+        { status: 415 }
       )
     }
 
@@ -40,9 +80,17 @@ export async function POST(req: Request) {
       )
     }
 
+    const rawBody = await readBoundedText(req, MAX_BODY_BYTES)
+    if (rawBody === null) {
+      return NextResponse.json(
+        { success: false, message: 'Request payload is too large.' },
+        { status: 413 }
+      )
+    }
+
     let body: unknown
     try {
-      body = await req.json()
+      body = JSON.parse(rawBody)
     } catch {
       return NextResponse.json(
         { success: false, message: 'Invalid request body.' },
@@ -51,9 +99,19 @@ export async function POST(req: Request) {
     }
 
     const password =
-      body && typeof body === 'object' && 'password' in body && typeof (body as { password?: unknown }).password === 'string'
+      body &&
+      typeof body === 'object' &&
+      'password' in body &&
+      typeof (body as { password?: unknown }).password === 'string'
         ? (body as { password: string }).password
         : ''
+
+    if (password.length === 0 || password.length > MAX_PASSWORD_LENGTH) {
+      return NextResponse.json(
+        { success: false, message: 'Invalid password.' },
+        { status: 400 }
+      )
+    }
 
     if (!verifyAdminPassword(password)) {
       return NextResponse.json(

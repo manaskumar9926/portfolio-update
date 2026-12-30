@@ -24,6 +24,27 @@ function safeHttpUrl(value: string | undefined, fallback: string): string {
   return fallback
 }
 
+/**
+ * Prevents accidental cross-domain canonical hijacking from CMS input.
+ */
+function safeSameOriginCanonical(override: string | undefined, fallback: string): string {
+  const trimmed = stripStega(override)?.trim()
+  if (!trimmed) return fallback
+  try {
+    const parsed = new URL(trimmed)
+    const siteOrigin = new URL(siteUrl).origin
+    if (
+      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+      parsed.origin === siteOrigin
+    ) {
+      return parsed.toString()
+    }
+  } catch {
+    return fallback
+  }
+  return fallback
+}
+
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params
   const post = await getPostBySlug(slug)
@@ -38,7 +59,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   const cleanTitle = stripStega(post.seo?.metaTitle || post.title)
   const cleanDescription = stripStega(post.seo?.metaDescription || post.excerpt)
   const cleanSlug = stripStega(post.slug)
-  const canonicalUrl = safeHttpUrl(post.seo?.canonicalUrl, `${siteUrl}/blog/${cleanSlug}`)
+  const canonicalUrl = safeSameOriginCanonical(post.seo?.canonicalUrl, `${siteUrl}/blog/${cleanSlug}`)
   const ogImageUrl =
     getSanityImageUrl(post.seo?.ogImage, { width: 1200, height: 630 }) ||
     getSanityImageUrl(post.mainImage, { width: 1200, height: 630 })
@@ -95,7 +116,7 @@ export default async function BlogArticlePage({ params }: ArticlePageProps) {
   const cleanTitle = stripStega(post.title)
   const cleanExcerpt = stripStega(post.excerpt)
   const cleanSlug = stripStega(post.slug)
-  const canonicalUrl = safeHttpUrl(post.seo?.canonicalUrl, `${siteUrl}/blog/${cleanSlug}`)
+  const canonicalUrl = safeSameOriginCanonical(post.seo?.canonicalUrl, `${siteUrl}/blog/${cleanSlug}`)
   const coverUrl =
     getSanityImageUrl(post.seo?.ogImage, { width: 1200, height: 630 }) ||
     getSanityImageUrl(post.mainImage, { width: 1200, height: 630 })

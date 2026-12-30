@@ -167,8 +167,10 @@ async function checkUpstashRateLimit(
 }
 
 /**
- * Reusable serverless rate limiter backed by Upstash Redis REST API.
- * - `onError: 'memory-fallback'` (default) keeps public endpoints available with strict bounded local limiting.
+ * Reusable serverless rate limiter backed by Upstash Redis REST API (primary production backend).
+ * Note: the bounded in-memory fallback (max 500 keys, FIFO/LRU eviction) is a single-instance
+ * safety net only — evicting old keys resets their window, so keep Upstash configured in production.
+ * - `onError: 'memory-fallback'` (default) keeps public endpoints available with bounded local limiting.
  * - `onError: 'fail-closed'` rejects requests when Upstash is configured but unreachable (ideal for auth/login).
  */
 export async function checkRateLimit(

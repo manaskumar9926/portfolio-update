@@ -35,7 +35,7 @@ export function trackEvent(
 ): void {
   if (typeof window === 'undefined') return
   const pathname = options?.path ?? window.location.pathname
-  if (pathname.startsWith('/admin')) return
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return
 
   const sessionId = getAnonymousSessionId()
   if (!sessionId) return

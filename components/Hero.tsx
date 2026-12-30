@@ -111,16 +111,16 @@ export default function Hero({
               <span className="text-silver-gradient">Kumar</span>
             </motion.h1>
 
-            {/* Sub-headline */}
+            {/* Sub-headline — explicit role for SEO & recruiter clarity */}
             <motion.h2
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.16 }}
               className="text-[28px] sm:text-[38px] lg:text-[44px] font-bold leading-[1.15] tracking-[-0.025em] text-white/95 mb-5"
             >
-              Crafting Digital Experiences
+              <span className="text-indigo-gradient">Full Stack Developer</span>
               <br />
-              with <span className="text-indigo-gradient">Code &amp; Creativity.</span>
+              Building Modern Web Systems.
             </motion.h2>
 
             {/* Subtitle */}
@@ -130,8 +130,8 @@ export default function Hero({
               transition={{ duration: 0.6, delay: 0.24 }}
               className="text-[15.5px] sm:text-[17px] text-slate-200/90 max-w-[490px] leading-[1.68] mb-4 font-normal"
             >
-              Full Stack Developer · Node.js · React.js · Next.js — building end-to-end
-              web apps, REST APIs, and production backends with MongoDB and cloud tools.
+              Specializing in Node.js, React.js, Next.js, MERN Stack, and REST APIs —
+              shipping scalable web applications, MongoDB backends, and cloud deployments.
             </motion.p>
 
             {/* Recruiter Location & Availability Line */}
