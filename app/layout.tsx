@@ -22,8 +22,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Manas Kumar | Full Stack Developer | Next.js & Node.js Developer",
-  description: "Manas Kumar is a Full Stack Developer with 4+ years of experience building web applications and APIs with React.js, Next.js, Node.js, Express.js, MongoDB, Redis, Docker, and AWS.",
+  title: "Manas Kumar | Full Stack Developer | AI & LLM Integration",
+  description: "Manas Kumar is a Full Stack Developer with 4+ years of experience building scalable web applications and APIs with React.js, Next.js, Node.js, Express.js, MongoDB, Redis, Docker, and AWS — expanding into AI & LLM integration.",
   keywords: [
     "Manas Kumar",
     "Manas Kumar Full Stack Developer",
@@ -32,7 +32,9 @@ export const metadata: Metadata = {
     "Manas Kumar Portfolio",
     "Manas Kumar Noida",
     "Full Stack Developer India",
-    "MERN Stack Developer"
+    "MERN Stack Developer",
+    "AI & LLM Integration",
+    "LLM Integration Developer"
   ],
   authors: [{ name: "Manas Kumar", url: siteUrl }],
   creator: "Manas Kumar",
@@ -43,8 +45,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Manas Kumar | Full Stack Developer",
-    description: "Full Stack Developer with 4+ years building web applications using React, Next.js, Node.js, MongoDB, Redis, Docker, and AWS.",
+    title: "Manas Kumar | Full Stack Developer | AI & LLM Integration",
+    description: "Full Stack Developer with 4+ years building web applications using React, Next.js, Node.js, MongoDB, Redis, Docker, and AWS — expanding into AI & LLM integration.",
     url: siteUrl,
     siteName: "Manas Kumar Portfolio",
     locale: "en_US",
@@ -54,21 +56,21 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Manas Kumar — Full Stack Developer Portfolio",
+        alt: "Manas Kumar — Full Stack Developer | AI & LLM Integration",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Manas Kumar | Full Stack Developer",
-    description: "Full Stack Developer building web applications with React, Next.js, Node.js, and MongoDB.",
+    title: "Manas Kumar | Full Stack Developer | AI & LLM Integration",
+    description: "Full Stack Developer building web applications with React, Next.js, Node.js, and MongoDB — expanding into AI & LLM integration.",
     creator: "@kumarmanas2001",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Manas Kumar — Full Stack Developer Portfolio",
+        alt: "Manas Kumar — Full Stack Developer | AI & LLM Integration",
       },
     ],
   },
@@ -106,6 +108,19 @@ const structuredData = {
         "https://github.com/manaskumar9926",
         "https://www.linkedin.com/in/manas-kumar-6a831b1a0/",
         "https://x.com/kumarmanas2001",
+      ],
+      knowsAbout: [
+        "React.js",
+        "Next.js",
+        "Node.js",
+        "Express.js",
+        "TypeScript",
+        "MongoDB",
+        "Redis",
+        "Docker",
+        "AWS",
+        "REST APIs",
+        "LLM Integration",
       ],
     },
     {

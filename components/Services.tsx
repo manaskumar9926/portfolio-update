@@ -15,31 +15,31 @@ const aiServices = [
   {
     title: 'AI Chatbot Development',
     description:
-      'Conversational assistants built into web apps with streaming responses, session context, and clean React/Next.js interfaces.',
+      'Collaborating on conversational UI flows, API-backed chat widgets, and streaming responses inside React and Next.js apps.',
     Icon: Bot,
   },
   {
     title: 'LLM API Integration',
     description:
-      'Connecting OpenAI and other LLM APIs into Node.js/Next.js backends with validation, rate limiting, and predictable error handling.',
+      'Connecting OpenAI and REST-based LLM endpoints into Node.js/Next.js backends with validation, rate limiting, and error handling.',
     Icon: PlugZap,
   },
   {
-    title: 'RAG-Based Knowledge Assistants',
+    title: 'RAG & Knowledge Assistants',
     description:
-      'Document ingestion, embeddings, and retrieval pipelines designed to answer questions grounded in your internal docs or FAQs.',
+      'Scoping and prototyping document search and retrieval-augmented Q&A flows for internal docs, guides, or FAQ sets.',
     Icon: BookOpenCheck,
   },
   {
     title: 'AI Workflow Automation',
     description:
-      'Automating repetitive tasks such as summarization, classification, routing, and multi-step API orchestration behind the scenes.',
+      'Assisting with lightweight backend automations such as summarization, classification, and API orchestration alongside REST services.',
     Icon: Workflow,
   },
   {
     title: 'AI Features in Existing Web Apps',
     description:
-      'Incrementally adding practical AI-assisted search, drafting, or Q&A capabilities into existing React, Next.js, and MERN applications.',
+      'Adding focused, practical AI-assisted drafting, search, or Q&A features into existing React, Next.js, and MERN applications.',
     Icon: Layers,
   },
 ]
@@ -72,18 +72,18 @@ export default function Services() {
             <div>
               <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-indigo-300 mb-3">
                 <span className="inline-block w-1.5 h-3 rounded-full bg-indigo-400" />
-                <span>Freelance &amp; Integration</span>
+                <span>Selective Engagements</span>
               </div>
               <h2
                 id="services-heading"
                 className="text-[26px] sm:text-[28px] font-extrabold leading-[1.15] tracking-[-0.025em]"
               >
-                AI &amp; Full Stack{' '}
-                <span className="text-indigo-gradient">Services.</span>
+                Full Stack &amp;{' '}
+                <span className="text-indigo-gradient">AI Integration.</span>
               </h2>
               <p className="mt-3 text-[14px] text-slate-300 leading-[1.6]">
-                Available for selective freelance engagements combining reliable web
-                engineering with practical LLM and AI integrations.
+                Open to selective collaborations and prototypes — pairing 4+ years of
+                full-stack web engineering with practical LLM API integrations.
               </p>
             </div>
 
@@ -122,6 +122,10 @@ export default function Services() {
             )
           })}
         </div>
+
+        <p className="mt-4 text-center sm:text-left text-[12.5px] text-slate-500 leading-relaxed">
+          Core production expertise: React.js, Next.js, Node.js, Express.js, MongoDB, Redis, Docker &amp; AWS. AI/LLM items are offered selectively as collaborative integrations or prototypes while expanding hands-on depth.
+        </p>
       </div>
     </section>
   )

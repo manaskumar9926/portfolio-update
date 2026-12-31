@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "analyze": "node -e \"const {spawnSync}=require('node:child_process');process.exit(spawnSync(process.platform==='win32'?'npx.cmd':'npx',['next','build','--webpack'],{stdio:'inherit',env:{...process.env,ANALYZE:'true'}}).status??1)\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
