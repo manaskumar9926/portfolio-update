@@ -5,6 +5,7 @@ import SkillsMap from '@/components/SkillsMap'
 import Work from '@/components/work'
 import Resume from '@/components/resume'
 import Blog from '@/components/Blog'
+import Services from '@/components/Services'
 import Contact from '@/components/contact'
 import { siteUrl } from '@/sanity/env'
 import { getAvailabilitySettings, getLatestPosts } from '@/sanity/lib/data'
@@ -45,6 +46,7 @@ export default async function HomePage() {
       <Work />
       <Resume />
       <Blog sanityPosts={latestPosts} />
+      <Services />
       <Contact />
     </div>
   )

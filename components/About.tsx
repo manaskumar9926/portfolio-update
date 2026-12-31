@@ -149,8 +149,8 @@ export default function About({
             <p className="text-[15px] sm:text-[16px] text-slate-700 leading-[1.72] max-w-[400px] mx-auto lg:mx-0 mb-7">
               I&apos;m a Full Stack Developer with 4+ years of experience building web
               applications across frontend and backend systems. I work primarily with
-              React, Next.js, Node.js, Express, and MongoDB, focusing on clean APIs,
-              maintainable code, and reliable delivery.
+              React, Next.js, Node.js, Express, and MongoDB, and I&apos;m actively
+              expanding into AI-powered features and LLM integration.
             </p>
 
             <button
@@ -278,8 +278,9 @@ export default function About({
           <p className="text-slate-700 text-[15.5px] leading-[1.7]">
             I build end-to-end web applications and RESTful APIs using React.js,
             Next.js, Node.js, Express.js, and MongoDB, alongside PostgreSQL, Prisma,
-            Redis, Docker, and AWS. I prefer practical architecture, readable code,
-            and systems that stay maintainable as products grow.
+            Redis, Docker, and AWS. Alongside my core full-stack work, I&apos;m also
+            exploring Generative AI and LLM integration to add practical intelligent
+            features to web products.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -352,6 +353,31 @@ export default function About({
                 <span
                   key={skill}
                   className="px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">
+              Currently Exploring (AI &amp; GenAI)
+            </h4>
+            <div className="flex flex-wrap gap-2">
+              {[
+                'Python',
+                'Generative AI',
+                'LLM Integration',
+                'Prompt Engineering',
+                'RAG',
+                'LangChain',
+                'LangGraph',
+                'OpenAI API',
+              ].map((skill) => (
+                <span
+                  key={skill}
+                  className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-medium text-amber-900"
                 >
                   {skill}
                 </span>

@@ -6,7 +6,6 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import { safeJsonLd } from "@/lib/seo";
 import { siteUrl } from "@/sanity/env";
-import '@ant-design/v5-patch-for-react-19';
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",

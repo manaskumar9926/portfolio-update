@@ -120,7 +120,9 @@ export default function Hero({
             >
               <span className="text-indigo-gradient">Full Stack Developer</span>
               <br />
-              Building Modern Web Systems.
+              <span className="text-[22px] sm:text-[30px] lg:text-[34px] font-semibold text-white/90">
+                AI &amp; LLM Integration.
+              </span>
             </motion.h2>
 
             {/* Subtitle */}
@@ -131,7 +133,8 @@ export default function Hero({
               className="text-[15.5px] sm:text-[17px] text-slate-200/90 max-w-[490px] leading-[1.68] mb-4 font-normal"
             >
               Specializing in Node.js, React.js, Next.js, MERN Stack, and REST APIs —
-              shipping scalable web applications, MongoDB backends, and cloud deployments.
+              shipping scalable web applications, MongoDB backends, cloud deployments,
+              and modern AI/LLM-powered features.
             </motion.p>
 
             {/* Recruiter Location & Availability Line */}
@@ -214,7 +217,7 @@ export default function Hero({
         open={introOpen}
         onClose={() => setIntroOpen(false)}
         title="Meet Manas Kumar"
-        subtitle="Full Stack Developer · Next.js, React, Node.js & Cloud"
+        subtitle="Full Stack Developer | AI & LLM Integration"
         maxWidthClass="max-w-2xl"
         theme="dark"
       >

@@ -11,6 +11,7 @@ import {
   Cloud,
   Wrench,
   Sparkles,
+  BrainCircuit,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -54,12 +55,17 @@ const CATEGORY_META: Record<
     Icon: Wrench,
     badge: 'text-slate-200 border-white/20 bg-white/[0.08]',
   },
+  'AI & GenAI': {
+    Icon: BrainCircuit,
+    badge: 'text-amber-200 border-amber-400/30 bg-amber-500/12',
+  },
 }
 
 const LEVEL_STYLES: Record<ExperienceLevel, string> = {
   'Core Skill': 'bg-indigo-500/15 border-indigo-400/35 text-indigo-200',
   Experienced: 'bg-sky-500/12 border-sky-400/30 text-sky-200',
   'Working Knowledge': 'bg-white/[0.06] border-white/15 text-slate-300',
+  Learning: 'bg-amber-500/10 border-amber-400/30 text-amber-200',
 }
 
 export default function SkillsMap() {
@@ -148,35 +154,35 @@ export default function SkillsMap() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="relative bg-[#06060a] text-white py-20 sm:py-24 lg:py-28 overflow-hidden border-t border-white/[0.06]"
+      className="relative bg-[#06060a] text-white py-14 sm:py-16 lg:py-8 2xl:py-11 overflow-hidden border-t border-white/[0.06]"
     >
       {/* Subtle indigo/periwinkle ambient lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/4 w-[480px] h-[300px] rounded-full blur-[140px] opacity-20"
+        className="pointer-events-none absolute -top-20 left-1/4 w-[440px] h-[240px] rounded-full blur-[130px] opacity-20"
         style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.75), transparent 70%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-1/4 w-[420px] h-[260px] rounded-full blur-[140px] opacity-15"
+        className="pointer-events-none absolute bottom-0 right-1/4 w-[380px] h-[220px] rounded-full blur-[130px] opacity-15"
         style={{ background: 'radial-gradient(circle, rgba(129,140,248,0.7), transparent 70%)' }}
       />
 
       <div className="relative z-10 max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10">
         {/* Heading + Category Filter Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-6 mb-6 lg:mb-5 2xl:mb-6">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 text-[13px] font-medium text-indigo-300 tracking-wide mb-3">
-              <span className="inline-block w-[2px] h-3.5 rounded-full bg-indigo-400" />
+            <div className="inline-flex items-center gap-2 text-[12px] font-medium text-indigo-300 tracking-wide mb-1.5">
+              <span className="inline-block w-[2px] h-3 rounded-full bg-indigo-400" />
               <span>Skills Map</span>
             </div>
             <h2
               id="skills-heading"
-              className="text-[32px] sm:text-[40px] lg:text-[44px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white"
+              className="text-[30px] sm:text-[34px] xl:text-[38px] font-extrabold leading-[1.08] tracking-[-0.03em] text-white"
             >
               Technical <span className="text-indigo-gradient">Expertise.</span>
             </h2>
-            <p className="mt-3 text-[15px] sm:text-[16px] text-slate-300 leading-[1.65]">
+            <p className="mt-1.5 text-[14px] sm:text-[14.5px] xl:text-[15px] text-slate-300 leading-[1.5]">
               Technologies I use to build scalable, modern and high-performance applications.
             </p>
           </div>
@@ -185,7 +191,7 @@ export default function SkillsMap() {
           <div
             role="group"
             aria-label="Filter skills by category"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-md self-start lg:self-auto"
+            className="flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-white/[0.03] border border-white/[0.08] backdrop-blur-md self-start lg:self-auto"
           >
             {SKILL_CATEGORIES.map((category) => {
               const isActive = activeCategory === category
@@ -196,7 +202,7 @@ export default function SkillsMap() {
                   onClick={() => handleCategoryChange(category)}
                   aria-pressed={isActive}
                   className={cn(
-                    'relative px-3 sm:px-3.5 py-1.5 rounded-xl text-[12.5px] sm:text-[13px] font-medium transition-colors whitespace-nowrap',
+                    'relative px-2.5 sm:px-3 py-1 rounded-xl text-[12px] xl:text-[12.5px] font-medium transition-colors whitespace-nowrap',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400',
                     isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   )}
@@ -221,11 +227,11 @@ export default function SkillsMap() {
         </div>
 
         {/* Main Workspace: Interactive Network + Skill Details Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:gap-5 items-stretch">
           {/* LEFT: Network Map (Desktop/Tablet) + Compact Interactive Grid (Mobile) */}
-          <div className="lg:col-span-8 rounded-[24px] border border-white/[0.09] bg-[#0c0d13]/85 backdrop-blur-xl p-4 sm:p-5 overflow-hidden">
+          <div className="lg:col-span-8 rounded-[20px] xl:rounded-[24px] border border-white/[0.09] bg-[#0c0d13]/85 backdrop-blur-xl p-3.5 sm:p-4 lg:p-3.5 xl:p-4 overflow-hidden flex flex-col">
             {/* Subtle top map legend */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.07] text-[12px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-white/[0.07] text-[11.5px] text-slate-400 shrink-0">
               <span className="inline-flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
                 <span>Select any node to inspect connections and project usage</span>
@@ -237,19 +243,21 @@ export default function SkillsMap() {
               </span>
             </div>
 
-            {/* Desktop / Tablet Constellation Canvas */}
-            <div className="hidden md:block relative w-full aspect-[16/10] min-h-[430px] select-none">
+            {/* Desktop / Tablet Constellation Canvas — balanced aspect ratio across 1366x768, 1440x900, and 1920x1080 */}
+            <div className="hidden md:block relative w-full h-[405px] min-h-[405px] 2xl:h-[435px] 2xl:min-h-[435px] select-none flex-1">
               {/* Subtle radial dot grid */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-2xl opacity-35"
+                className="pointer-events-none absolute inset-0 rounded-xl opacity-35"
                 style={{
                   backgroundImage:
                     'radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px)',
-                  backgroundSize: '26px 26px',
+                  backgroundSize: '24px 24px',
                 }}
               />
 
+              {/* Optically centered coordinate frame so top/bottom clusters share even margins */}
+              <div className="absolute inset-x-0 top-1 bottom-2.5">
               {/* SVG Connecting Lines Layer */}
               <svg
                 viewBox="0 0 100 100"
@@ -298,7 +306,7 @@ export default function SkillsMap() {
                     aria-hidden="true"
                     style={{ left: `${cluster.x}%`, top: `${cluster.y}%` }}
                     className={cn(
-                      'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[10px] font-semibold uppercase tracking-[0.14em] transition-opacity duration-300',
+                      'pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[9.5px] font-semibold uppercase tracking-[0.12em] transition-opacity duration-300',
                       dimmed ? 'text-slate-600/40' : 'text-indigo-300/65'
                     )}
                   >
@@ -334,7 +342,7 @@ export default function SkillsMap() {
                     whileHover={prefersReducedMotion ? undefined : { scale: 1.07 }}
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                     className={cn(
-                      'absolute -translate-x-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full text-[12px] font-semibold whitespace-nowrap border backdrop-blur-md transition-all duration-200 motion-reduce:transition-none',
+                      'absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 xl:px-3 xl:py-1 leading-tight 2xl:py-1.5 rounded-full text-[11px] xl:text-[11.5px] font-semibold whitespace-nowrap border backdrop-blur-md transition-all duration-200 motion-reduce:transition-none',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d13]',
                       isSelected
                         ? 'z-30 bg-[#6366f1] border-indigo-200/90 text-white shadow-[0_0_24px_rgba(99,102,241,0.55)] scale-105'
@@ -346,10 +354,11 @@ export default function SkillsMap() {
                       isDimmed && 'opacity-30 hover:opacity-85'
                     )}
                   >
-                    {skill.name}
+                    {skill.shortName ?? skill.name}
                   </motion.button>
                 )
               })}
+              </div>
             </div>
 
             {/* Mobile Interactive Skill Pills */}
@@ -387,7 +396,7 @@ export default function SkillsMap() {
           <aside
             aria-live="polite"
             aria-label="Selected skill details"
-            className="lg:col-span-4 rounded-[24px] border border-white/[0.1] bg-[#10121b]/90 backdrop-blur-xl p-6 flex flex-col justify-between relative overflow-hidden"
+            className="lg:col-span-4 rounded-[20px] xl:rounded-[24px] border border-white/[0.1] bg-[#10121b]/90 backdrop-blur-xl p-4 sm:p-[18px] 2xl:p-5 flex flex-col justify-between relative overflow-hidden"
           >
             {/* Subtle top hairline accent */}
             <div
@@ -402,44 +411,45 @@ export default function SkillsMap() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
                 transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
-                className="space-y-6"
+                className="space-y-3.5 2xl:space-y-5"
               >
                 {/* Header */}
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-4">
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-semibold',
-                        CATEGORY_META[selectedSkill.category].badge
-                      )}
-                    >
-                      <CategoryIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                      {selectedSkill.category}
-                    </span>
-                    <span
-                      className={cn(
-                        'inline-flex items-center rounded-full border px-2.5 py-1 text-[11.5px] font-medium',
-                        LEVEL_STYLES[selectedSkill.level]
-                      )}
-                    >
-                      {selectedSkill.level}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 className="text-xl xl:text-[22px] 2xl:text-[23px] font-extrabold tracking-[-0.025em] text-white leading-tight">
+                      {selectedSkill.name}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold',
+                          CATEGORY_META[selectedSkill.category].badge
+                        )}
+                      >
+                        <CategoryIcon className="w-3 h-3" aria-hidden="true" />
+                        {selectedSkill.category}
+                      </span>
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full border px-2 py-0.5 text-[10.5px] font-medium',
+                          LEVEL_STYLES[selectedSkill.level]
+                        )}
+                      >
+                        {selectedSkill.level}
+                      </span>
+                    </div>
                   </div>
-
-                  <h3 className="text-2xl sm:text-[26px] font-extrabold tracking-[-0.025em] text-white">
-                    {selectedSkill.name}
-                  </h3>
-                  <p className="mt-2.5 text-[14.5px] text-slate-300 leading-[1.68]">
+                  <p className="text-[12.5px] xl:text-[13px] 2xl:text-[13.5px] text-slate-300 leading-[1.52]">
                     {selectedSkill.description}
                   </p>
                 </div>
 
                 {/* Related Technologies */}
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2.5">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">
                     Related Technologies
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1">
                     {selectedRelatedSkills.map((rel) => (
                       <button
                         key={rel.id}
@@ -453,9 +463,9 @@ export default function SkillsMap() {
                             setActiveCategory('All Skills')
                           }
                         }}
-                        className="rounded-full border border-white/12 bg-white/[0.04] hover:bg-indigo-500/20 hover:border-indigo-400/45 px-3 py-1 text-[12.5px] font-medium text-slate-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                        className="rounded-full border border-white/12 bg-white/[0.04] hover:bg-indigo-500/20 hover:border-indigo-400/45 px-2 py-0.5 text-[11px] font-medium text-slate-200 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                       >
-                        {rel.name}
+                        {rel.shortName ?? rel.name}
                       </button>
                     ))}
                   </div>
@@ -463,21 +473,21 @@ export default function SkillsMap() {
 
                 {/* Connected Projects (Verified Only) */}
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2.5">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">
                     Related Projects
                   </p>
                   {selectedProjects.length > 0 ? (
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {selectedProjects.map((project) => (
                         <div
                           key={project.id}
-                          className="rounded-2xl border border-white/[0.09] bg-white/[0.03] p-3.5 flex items-start justify-between gap-3"
+                          className="rounded-xl border border-white/[0.09] bg-white/[0.03] px-3 py-2 2xl:py-2.5 flex items-center justify-between gap-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="text-[14px] font-semibold text-white">
+                            <p className="text-[12.5px] font-semibold text-white leading-tight truncate">
                               {project.name}
                             </p>
-                            <p className="text-[12.5px] text-slate-400 mt-0.5 leading-snug">
+                            <p className="text-[11px] text-slate-400 mt-0.5 leading-tight truncate">
                               {project.summary}
                             </p>
                           </div>
@@ -486,7 +496,7 @@ export default function SkillsMap() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Visit ${project.name} live site`}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-slate-200 hover:bg-white hover:text-slate-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-slate-200 hover:bg-white hover:text-slate-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                           >
                             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </a>
@@ -494,8 +504,10 @@ export default function SkillsMap() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[13px] text-slate-400 leading-relaxed rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-3">
-                      Used across backend workflows, tooling, and system architecture — no standalone case study card linked yet.
+                    <p className="text-[12.5px] text-slate-400 leading-relaxed rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-3 py-2.5">
+                      {selectedSkill.level === 'Learning'
+                        ? 'Currently in the learning and experimentation stage — no production client case study linked yet.'
+                        : 'Used across backend workflows, tooling, and system architecture — no standalone case study card linked yet.'}
                     </p>
                   )}
                 </div>
@@ -503,11 +515,11 @@ export default function SkillsMap() {
             </AnimatePresence>
 
             {/* Footer Jump CTA */}
-            <div className="pt-6 mt-6 border-t border-white/[0.08]">
+            <div className="pt-3 mt-3.5 2xl:pt-3.5 2xl:mt-4 border-t border-white/[0.08] shrink-0">
               <button
                 type="button"
                 onClick={handleScrollToProjects}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 px-4 py-2 text-[12.5px] font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
               >
                 <span>Explore Notable Projects</span>
                 <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />

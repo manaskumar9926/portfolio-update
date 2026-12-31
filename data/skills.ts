@@ -4,11 +4,13 @@ export type SkillCategory =
   | 'Database'
   | 'DevOps & Cloud'
   | 'Tools'
+  | 'AI & GenAI'
 
 export type ExperienceLevel =
   | 'Core Skill'
   | 'Experienced'
   | 'Working Knowledge'
+  | 'Learning'
 
 export interface ProjectReference {
   id: 'floweraura' | 'livspace' | 'ugaoo' | 'amoeba'
@@ -20,6 +22,8 @@ export interface ProjectReference {
 export interface SkillNode {
   id: string
   name: string
+  /** Optional concise pill label for the desktop constellation canvas */
+  shortName?: string
   category: SkillCategory
   /** Honest label — update anytime directly in data/skills.ts */
   level: ExperienceLevel
@@ -40,6 +44,7 @@ export const SKILL_CATEGORIES: ('All Skills' | SkillCategory)[] = [
   'Database',
   'DevOps & Cloud',
   'Tools',
+  'AI & GenAI',
 ]
 
 export const VERIFIED_PROJECTS: Record<ProjectReference['id'], ProjectReference> = {
@@ -70,7 +75,7 @@ export const VERIFIED_PROJECTS: Record<ProjectReference['id'], ProjectReference>
 }
 
 export const SKILLS_DATA: SkillNode[] = [
-  // ── Frontend (left cluster) ───────────────────────────────────────────────
+  // ── Frontend (col 1) ──────────────────────────────────────────────────────
   {
     id: 'nextjs',
     name: 'Next.js',
@@ -78,10 +83,10 @@ export const SKILLS_DATA: SkillNode[] = [
     level: 'Core Skill',
     description:
       'Building SEO-ready full-stack web apps with the App Router, Server Components, ISR, and optimized media delivery.',
-    related: ['react', 'typescript', 'tailwind', 'nodejs'],
+    related: ['react', 'typescript', 'tailwind', 'nodejs', 'ai-chatbots'],
     projects: ['floweraura', 'ugaoo'],
-    x: 19,
-    y: 22,
+    x: 11,
+    y: 17,
   },
   {
     id: 'react',
@@ -92,8 +97,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Developing modular UI architectures, interactive workflows, custom hooks, and responsive client experiences.',
     related: ['nextjs', 'javascript', 'typescript', 'tailwind', 'socketio'],
     projects: ['livspace', 'amoeba'],
-    x: 31,
-    y: 35,
+    x: 23,
+    y: 26,
   },
   {
     id: 'typescript',
@@ -104,8 +109,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Writing type-safe frontend components, shared API contracts, and maintainable backend codebases.',
     related: ['nextjs', 'react', 'javascript', 'nodejs'],
     projects: [],
-    x: 14,
-    y: 42,
+    x: 11,
+    y: 36,
   },
   {
     id: 'javascript',
@@ -116,8 +121,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Modern ES6+ JavaScript powering both interactive browser interfaces and asynchronous Node.js services.',
     related: ['react', 'typescript', 'nodejs', 'html5'],
     projects: [],
-    x: 24,
-    y: 54,
+    x: 22,
+    y: 47,
   },
   {
     id: 'tailwind',
@@ -129,7 +134,7 @@ export const SKILLS_DATA: SkillNode[] = [
     related: ['nextjs', 'react', 'css3', 'html5'],
     projects: ['ugaoo'],
     x: 11,
-    y: 63,
+    y: 58,
   },
   {
     id: 'html5',
@@ -140,8 +145,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Semantic markup, accessible landmarks, structured headings, and SEO-friendly document architecture.',
     related: ['css3', 'tailwind', 'javascript'],
     projects: [],
-    x: 22,
-    y: 74,
+    x: 21,
+    y: 69,
   },
   {
     id: 'css3',
@@ -153,10 +158,10 @@ export const SKILLS_DATA: SkillNode[] = [
     related: ['html5', 'tailwind'],
     projects: [],
     x: 10,
-    y: 82,
+    y: 80,
   },
 
-  // ── Backend (center cluster) ──────────────────────────────────────────────
+  // ── Backend (col 2 upper) ─────────────────────────────────────────────────
   {
     id: 'nodejs',
     name: 'Node.js',
@@ -164,10 +169,10 @@ export const SKILLS_DATA: SkillNode[] = [
     level: 'Core Skill',
     description:
       'Building scalable backend applications, REST APIs, real-time services, and production server-side workflows.',
-    related: ['express', 'rest-api', 'socketio', 'mongodb', 'redis', 'rabbitmq', 'bullmq', 'react', 'nextjs'],
+    related: ['express', 'rest-api', 'socketio', 'mongodb', 'redis', 'rabbitmq', 'bullmq', 'react', 'nextjs', 'llm-integration'],
     projects: ['floweraura', 'livspace', 'amoeba'],
-    x: 50,
-    y: 38,
+    x: 45,
+    y: 30,
   },
   {
     id: 'express',
@@ -178,8 +183,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Structuring RESTful services, middleware pipelines, validation, authentication, and error handling.',
     related: ['nodejs', 'rest-api', 'mongodb'],
     projects: ['amoeba'],
-    x: 45,
-    y: 55,
+    x: 37,
+    y: 44,
   },
   {
     id: 'rest-api',
@@ -188,10 +193,10 @@ export const SKILLS_DATA: SkillNode[] = [
     level: 'Core Skill',
     description:
       'Designing predictable API endpoints, payload validation, rate limiting, and clean frontend-backend contracts.',
-    related: ['nodejs', 'express', 'mongodb', 'redis', 'nextjs'],
+    related: ['nodejs', 'express', 'mongodb', 'redis', 'nextjs', 'openai-api'],
     projects: [],
-    x: 58,
-    y: 53,
+    x: 50,
+    y: 44,
   },
   {
     id: 'socketio',
@@ -202,11 +207,11 @@ export const SKILLS_DATA: SkillNode[] = [
       'Enabling bidirectional real-time updates, live notifications, and event-driven communication.',
     related: ['nodejs', 'react', 'redis'],
     projects: [],
-    x: 43,
-    y: 23,
+    x: 39,
+    y: 17,
   },
 
-  // ── Database (top-right cluster) ──────────────────────────────────────────
+  // ── Database (col 3 upper) ────────────────────────────────────────────────
   {
     id: 'mongodb',
     name: 'MongoDB',
@@ -216,8 +221,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Schema modeling, indexing, aggregation pipelines, and Mongoose-backed persistence for web applications.',
     related: ['nodejs', 'express', 'rest-api', 'redis'],
     projects: ['floweraura', 'amoeba'],
-    x: 76,
-    y: 25,
+    x: 65,
+    y: 18,
   },
   {
     id: 'redis',
@@ -228,11 +233,11 @@ export const SKILLS_DATA: SkillNode[] = [
       'Caching hot queries, managing sessions, supporting rate limiting, and backing job queues.',
     related: ['nodejs', 'bullmq', 'mongodb', 'socketio', 'rest-api'],
     projects: [],
-    x: 84,
-    y: 41,
+    x: 65,
+    y: 31,
   },
 
-  // ── DevOps & Cloud (bottom-right cluster) ─────────────────────────────────
+  // ── DevOps & Cloud (col 3 lower) ──────────────────────────────────────────
   {
     id: 'aws',
     name: 'AWS',
@@ -242,8 +247,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Deploying and supporting web applications, storage, and cloud infrastructure for production workloads.',
     related: ['docker', 'cicd', 'nodejs', 'nextjs'],
     projects: ['floweraura', 'ugaoo'],
-    x: 79,
-    y: 62,
+    x: 65,
+    y: 57,
   },
   {
     id: 'docker',
@@ -254,8 +259,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Containerizing Node.js and full-stack services for consistent development and deployment environments.',
     related: ['aws', 'cicd', 'nodejs'],
     projects: [],
-    x: 70,
-    y: 77,
+    x: 65,
+    y: 70,
   },
   {
     id: 'cicd',
@@ -266,11 +271,11 @@ export const SKILLS_DATA: SkillNode[] = [
       'Automating linting, type checks, builds, and repeatable deployment workflows.',
     related: ['docker', 'aws', 'github', 'git'],
     projects: [],
-    x: 87,
-    y: 79,
+    x: 65,
+    y: 83,
   },
 
-  // ── Tools & Others (bottom-center cluster) ────────────────────────────────
+  // ── Tools & Queues (col 2 lower) ──────────────────────────────────────────
   {
     id: 'rabbitmq',
     name: 'RabbitMQ',
@@ -280,8 +285,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Asynchronous message brokering to decouple background tasks and handle peak event spikes reliably.',
     related: ['nodejs', 'kafka', 'bullmq'],
     projects: [],
-    x: 42,
-    y: 73,
+    x: 35,
+    y: 66,
   },
   {
     id: 'kafka',
@@ -292,8 +297,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Event streaming concepts and pub-sub pipelines for high-throughput service communication.',
     related: ['nodejs', 'rabbitmq'],
     projects: [],
-    x: 54,
-    y: 83,
+    x: 43,
+    y: 77,
   },
   {
     id: 'bullmq',
@@ -304,8 +309,8 @@ export const SKILLS_DATA: SkillNode[] = [
       'Redis-backed job queues for scheduled tasks, retries, and background processing in Node.js.',
     related: ['redis', 'nodejs', 'rabbitmq'],
     projects: [],
-    x: 61,
-    y: 69,
+    x: 50,
+    y: 66,
   },
   {
     id: 'git',
@@ -317,7 +322,7 @@ export const SKILLS_DATA: SkillNode[] = [
     related: ['github', 'cicd'],
     projects: [],
     x: 33,
-    y: 85,
+    y: 88,
   },
   {
     id: 'github',
@@ -328,8 +333,135 @@ export const SKILLS_DATA: SkillNode[] = [
       'Repository collaboration, pull requests, issue tracking, and automated deployment checks.',
     related: ['git', 'cicd'],
     projects: [],
-    x: 48,
-    y: 91,
+    x: 49,
+    y: 88,
+  },
+
+  // ── AI & GenAI (col 4 — learning-stage, separated from core stack) ────────
+  {
+    id: 'python',
+    name: 'Python',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Building foundational familiarity with Python for scripting, LLM tooling, and AI ecosystem libraries.',
+    related: ['langchain', 'langgraph', 'generative-ai', 'openai-api'],
+    projects: [],
+    x: 80,
+    y: 16,
+  },
+  {
+    id: 'generative-ai',
+    name: 'Generative AI',
+    shortName: 'GenAI',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Exploring how large language models and generative workflows enhance modern full-stack web applications.',
+    related: ['llm-integration', 'prompt-engineering', 'rag', 'python'],
+    projects: [],
+    x: 91,
+    y: 23,
+  },
+  {
+    id: 'openai-api',
+    name: 'OpenAI API',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Experimenting with OpenAI chat completions, structured outputs, embeddings, and API integration patterns.',
+    related: ['llm-integration', 'prompt-engineering', 'rest-api', 'python'],
+    projects: [],
+    x: 80,
+    y: 31,
+  },
+  {
+    id: 'llm-integration',
+    name: 'LLM Integration',
+    shortName: 'LLM APIs',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Learning reliable patterns for connecting LLM endpoints to Node.js and Next.js backends with validation and guardrails.',
+    related: ['openai-api', 'generative-ai', 'nodejs', 'rag', 'ai-chatbots'],
+    projects: [],
+    x: 91,
+    y: 39,
+  },
+  {
+    id: 'prompt-engineering',
+    name: 'Prompt Engineering',
+    shortName: 'Prompt Eng.',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Practicing structured system prompts, few-shot examples, and output formatting for more consistent model responses.',
+    related: ['generative-ai', 'openai-api', 'llm-integration', 'ai-chatbots'],
+    projects: [],
+    x: 80,
+    y: 47,
+  },
+  {
+    id: 'rag',
+    name: 'RAG (Retrieval-Augmented Generation)',
+    shortName: 'RAG',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Studying chunking, embeddings, and retrieval pipelines to ground LLM answers in custom documents and knowledge bases.',
+    related: ['langchain', 'llm-integration', 'generative-ai', 'ai-chatbots'],
+    projects: [],
+    x: 91,
+    y: 55,
+  },
+  {
+    id: 'langchain',
+    name: 'LangChain',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Exploring chains, prompt templates, document loaders, and tool calling for LLM-powered applications.',
+    related: ['langgraph', 'rag', 'python', 'openai-api'],
+    projects: [],
+    x: 80,
+    y: 63,
+  },
+  {
+    id: 'langgraph',
+    name: 'LangGraph',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Learning stateful, graph-based multi-step orchestration for agentic AI workflows.',
+    related: ['langchain', 'ai-automation', 'python'],
+    projects: [],
+    x: 91,
+    y: 71,
+  },
+  {
+    id: 'ai-chatbots',
+    name: 'AI Chatbots',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Exploring conversational UI patterns, streaming responses, and context management in React and Next.js.',
+    related: ['llm-integration', 'rag', 'prompt-engineering', 'nextjs'],
+    projects: [],
+    x: 80,
+    y: 79,
+  },
+  {
+    id: 'ai-automation',
+    name: 'AI Workflow Automation',
+    shortName: 'AI Automation',
+    category: 'AI & GenAI',
+    level: 'Learning',
+    description:
+      'Investigating how LLMs can automate repetitive backend tasks, summarization, triage, and API orchestration.',
+    related: ['langgraph', 'langchain', 'llm-integration', 'nodejs'],
+    projects: [],
+    x: 88,
+    y: 89,
   },
 ]
 
@@ -339,9 +471,10 @@ export const CATEGORY_CLUSTER_LABELS: {
   x: number
   y: number
 }[] = [
-  { category: 'Frontend', label: 'Frontend', x: 18, y: 10 },
-  { category: 'Backend', label: 'Backend', x: 50, y: 12 },
-  { category: 'Database', label: 'Database', x: 80, y: 13 },
-  { category: 'DevOps & Cloud', label: 'DevOps & Cloud', x: 81, y: 52 },
-  { category: 'Tools', label: 'Tools & Queues', x: 50, y: 97 },
+  { category: 'Frontend', label: 'Frontend', x: 16, y: 7 },
+  { category: 'Backend', label: 'Backend', x: 43, y: 7 },
+  { category: 'Database', label: 'Database', x: 65, y: 7 },
+  { category: 'DevOps & Cloud', label: 'DevOps & Cloud', x: 65, y: 46 },
+  { category: 'Tools', label: 'Tools & Queues', x: 43, y: 56 },
+  { category: 'AI & GenAI', label: 'AI & GenAI', x: 85, y: 7 },
 ]

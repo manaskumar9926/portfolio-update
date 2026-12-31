@@ -1,29 +1,46 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { message } from 'antd'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
   Mail,
+  Phone,
   MapPin,
   Github,
   Linkedin,
-  Send,
-  Heart,
   Check,
   Copy,
 } from 'lucide-react'
 import { FaWhatsapp, FaXTwitter } from 'react-icons/fa6'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { contactFormSchema, type ContactFormData } from '@/lib/contact-schema'
-import { trackEvent } from '@/lib/analytics-client'
 import Modal from './ui/Modal'
-import '@ant-design/v5-patch-for-react-19'
+import ToastBanner, { type ToastState } from './ui/Toast'
+
+const TOAST_DURATION_MS = 3500
+
+const ContactFormModal = dynamic(() => import('./ContactFormModal'), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      aria-live="polite"
+      className="space-y-4 py-2 motion-safe:animate-pulse"
+    >
+      <span className="sr-only">Loading contact form…</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="h-[68px] rounded-xl bg-slate-200/70" />
+        <div className="h-[68px] rounded-xl bg-slate-200/70" />
+      </div>
+      <div className="h-[68px] rounded-xl bg-slate-200/70" />
+      <div className="h-[118px] rounded-xl bg-slate-200/70" />
+      <div className="flex justify-end pt-2">
+        <div className="h-11 w-36 rounded-full bg-slate-200/80" />
+      </div>
+    </div>
+  ),
+})
 
 const socials = [
   { href: 'https://github.com/manaskumar9926', label: 'GitHub', Icon: Github },
@@ -35,109 +52,53 @@ const socials = [
 
 export default function Contact() {
   const [modalOpen, setModalOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)
-  const submittingRef = useRef(false)
+  const [toast, setToast] = useState<ToastState | null>(null)
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastIdRef = useRef(0)
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
+    }
+    setToast(null)
+  }, [])
+
+  const showToast = useCallback((type: 'success' | 'error', text: string) => {
+    toastIdRef.current += 1
+    setToast({ id: toastIdRef.current, type, text })
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null)
+      toastTimerRef.current = null
+    }, TOAST_DURATION_MS)
+  }, [])
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
     }
   }, [])
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-    reset,
-  } = useForm<ContactFormData>({
-    resolver: zodResolver(contactFormSchema),
-    defaultValues: {
-      fullname: '',
-      email: '',
-      subject: '',
-      message: '',
-      website: '',
-    },
-  })
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText('manas@techsunset.com')
       setCopied(true)
-      message.success('Email address copied to clipboard.')
+      showToast('success', 'Email address copied to clipboard.')
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
       copyTimerRef.current = setTimeout(() => setCopied(false), 1800)
     } catch {
-      message.error('Could not copy email. Please copy manas@techsunset.com manually.')
-    }
-  }
-
-  const onSubmit = async (data: ContactFormData) => {
-    setLoading(true)
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: data.fullname,
-          email: data.email,
-          subject: data.subject,
-          message: data.message,
-          website: data.website || '',
-        }),
-      })
-
-      let result: { success?: boolean; message?: string } | null = null
-      try {
-        result = (await response.json()) as { success?: boolean; message?: string }
-      } catch {
-        result = null
-      }
-
-      if (response.ok && result?.success) {
-        trackEvent('contact_submit')
-        message.success("Message sent! I'll get back to you within 24 hours.")
-        reset()
-        setModalOpen(false)
-      } else {
-        message.error(
-          result?.message ||
-            (response.status >= 500
-              ? 'Server error while sending your message. Please try again shortly.'
-              : 'Something went wrong. Please check your details and try again.')
-        )
-      }
-    } catch {
-      message.error('Submission failed. Please check your connection and try again.')
-    } finally {
-      submittingRef.current = false
-      setLoading(false)
-    }
-  }
-
-  const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    if (submittingRef.current || isSubmitting || loading) {
-      event.preventDefault()
-      return
-    }
-    submittingRef.current = true
-    let validSubmit = false
-    try {
-      await handleSubmit(async (data) => {
-        validSubmit = true
-        await onSubmit(data)
-      })(event)
-    } finally {
-      if (!validSubmit) {
-        submittingRef.current = false
-      }
+      showToast('error', 'Could not copy email. Please copy manas@techsunset.com manually.')
     }
   }
 
   return (
     <footer id="contact" className="relative bg-[#f5f6fc] text-slate-900 overflow-hidden">
+      <ToastBanner toast={toast} onDismiss={dismissToast} />
+
       {/* Main CTA Footer Band */}
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 pt-10 pb-8 sm:pt-12 sm:pb-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-6 items-center">
@@ -214,6 +175,16 @@ export default function Contact() {
               </button>
             </div>
 
+            <a
+              href="tel:+919217197294"
+              className="inline-flex items-center gap-2.5 text-[14px] font-medium text-slate-900 hover:text-indigo-700 transition-colors"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-800 shadow-sm shrink-0">
+                <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+              <span>+91 92171 97294</span>
+            </a>
+
             <div className="inline-flex items-center gap-2.5 text-[14px] font-medium text-slate-800">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-800 shadow-sm">
                 <MapPin className="w-3.5 h-3.5" />
@@ -263,15 +234,12 @@ export default function Contact() {
 
       {/* Bottom Legal Bar */}
       <div className="border-t border-slate-200/90 bg-[#f5f6fc]">
-        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[13px] font-medium text-slate-600">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-4 flex items-center justify-center text-[13px] font-medium text-slate-600">
           <p>© {new Date().getFullYear()} Manas Kumar. All rights reserved.</p>
-          <p className="inline-flex items-center gap-1">
-            Built with <Heart className="w-3.5 h-3.5 fill-indigo-500 text-indigo-500" /> using Next.js &amp; Framer Motion
-          </p>
         </div>
       </div>
 
-      {/* Interactive Contact Form Modal (wired to /api/contact) */}
+      {/* Interactive Contact Form Modal (form & validation lazy-loaded on open) */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -280,118 +248,12 @@ export default function Contact() {
         maxWidthClass="max-w-xl"
         theme="light"
       >
-        <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
-          {/* Honeypot field to deter automated spam submissions */}
-          <div className="hidden" aria-hidden="true">
-            <label htmlFor="contact-website">Website</label>
-            <input
-              id="contact-website"
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              {...register('website')}
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="contact-fullname" className="block text-[13px] font-semibold text-slate-700 mb-1.5">
-                Your Name
-              </label>
-              <Input
-                id="contact-fullname"
-                type="text"
-                autoComplete="name"
-                placeholder="John Doe"
-                aria-invalid={Boolean(errors.fullname)}
-                aria-describedby={errors.fullname ? 'contact-fullname-error' : undefined}
-                className="bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 h-11 rounded-xl focus-visible:ring-indigo-500"
-                {...register('fullname')}
-              />
-              {errors.fullname && (
-                <p id="contact-fullname-error" role="alert" className="text-[12px] text-rose-600 mt-1">
-                  {errors.fullname.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label htmlFor="contact-email" className="block text-[13px] font-semibold text-slate-700 mb-1.5">
-                Email Address
-              </label>
-              <Input
-                id="contact-email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                className="bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 h-11 rounded-xl focus-visible:ring-indigo-500"
-                {...register('email')}
-              />
-              {errors.email && (
-                <p id="contact-email-error" role="alert" className="text-[12px] text-rose-600 mt-1">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="contact-subject" className="block text-[13px] font-semibold text-slate-700 mb-1.5">
-              Subject
-            </label>
-            <Input
-              id="contact-subject"
-              type="text"
-              placeholder="Project inquiry / Hiring opportunity"
-              aria-invalid={Boolean(errors.subject)}
-              aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-              className="bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 h-11 rounded-xl focus-visible:ring-indigo-500"
-              {...register('subject')}
-            />
-            {errors.subject && (
-              <p id="contact-subject-error" role="alert" className="text-[12px] text-rose-600 mt-1">
-                {errors.subject.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="contact-message" className="block text-[13px] font-semibold text-slate-700 mb-1.5">
-              Message
-            </label>
-            <Textarea
-              id="contact-message"
-              rows={4}
-              placeholder="Tell me about your project, timeline, or idea..."
-              aria-invalid={Boolean(errors.message)}
-              aria-describedby={errors.message ? 'contact-message-error' : undefined}
-              className="bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 rounded-xl focus-visible:ring-indigo-500 resize-none"
-              {...register('message')}
-            />
-            {errors.message && (
-              <p id="contact-message-error" role="alert" className="text-[12px] text-rose-600 mt-1">
-                {errors.message.message}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <span className="inline-flex items-center gap-2 text-xs text-slate-500">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Usually responds within 24h
-            </span>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#10121a] hover:bg-[#1e2130] disabled:opacity-60 text-white text-sm font-semibold transition-colors"
-            >
-              <Send className="w-4 h-4" />
-              <span>{loading ? 'Sending...' : 'Send Message'}</span>
-            </button>
-          </div>
-        </form>
+        {modalOpen && (
+          <ContactFormModal
+            onNotify={showToast}
+            onSuccess={() => setModalOpen(false)}
+          />
+        )}
       </Modal>
     </footer>
   )
