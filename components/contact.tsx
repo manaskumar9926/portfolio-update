@@ -1,331 +1,260 @@
 'use client'
 
-import React, { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Button } from '@/components/ui/button'
-import { message } from 'antd'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Send, MessageSquare, Github, Linkedin } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import '@ant-design/v5-patch-for-react-19'
+import {
+  ArrowRight,
+  Mail,
+  Phone,
+  MapPin,
+  Github,
+  Linkedin,
+  Check,
+  Copy,
+} from 'lucide-react'
+import { FaWhatsapp, FaXTwitter } from 'react-icons/fa6'
+import Modal from './ui/Modal'
+import ToastBanner, { type ToastState } from './ui/Toast'
 
-const contactSchema = z.object({
-    fullname: z.string().min(2, "Name is required"),
-    email: z.string().email("Enter a valid email"),
-    subject: z.string().min(2, "Subject is required"),
-    message: z.string().min(10, "Tell me a bit more about your project"),
+const TOAST_DURATION_MS = 3500
+
+const ContactFormModal = dynamic(() => import('./ContactFormModal'), {
+  ssr: false,
+  loading: () => (
+    <div
+      role="status"
+      aria-live="polite"
+      className="space-y-4 py-2 motion-safe:animate-pulse"
+    >
+      <span className="sr-only">Loading contact form…</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="h-[68px] rounded-xl bg-slate-200/70" />
+        <div className="h-[68px] rounded-xl bg-slate-200/70" />
+      </div>
+      <div className="h-[68px] rounded-xl bg-slate-200/70" />
+      <div className="h-[118px] rounded-xl bg-slate-200/70" />
+      <div className="flex justify-end pt-2">
+        <div className="h-11 w-36 rounded-full bg-slate-200/80" />
+      </div>
+    </div>
+  ),
 })
 
-type ContactFormData = z.infer<typeof contactSchema>
+const socials = [
+  { href: 'https://github.com/manaskumar9926', label: 'GitHub', Icon: Github },
+  { href: 'https://www.linkedin.com/in/manas-kumar-6a831b1a0/', label: 'LinkedIn', Icon: Linkedin },
+  { href: 'https://x.com/kumarmanas2001', label: 'X (Twitter)', Icon: FaXTwitter },
+  { href: 'https://wa.me/919217197294', label: 'WhatsApp', Icon: FaWhatsapp },
+  { href: 'mailto:manas@techsunset.com', label: 'Email', Icon: Mail },
+]
 
 export default function Contact() {
-    const [loading, setLoading] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [toast, setToast] = useState<ToastState | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastIdRef = useRef(0)
 
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-    } = useForm<ContactFormData>({
-        resolver: zodResolver(contactSchema),
-    })
-
-    const onSubmit = async (data: ContactFormData) => {
-        setLoading(true)
-        try {
-            const response = await fetch("/api/contact", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    name: data.fullname,
-                    email: data.email,
-                    message: `Subject: ${data.subject}\n\n${data.message}`,
-                }),
-            })
-
-            const result = await response.json()
-
-            if (response.ok && result.success) {
-                message.success("✅ Message Sent! I'll get back to you personally within 24 hours.")
-                reset()
-            } else {
-                message.error(`❌ ${result.message || "Something went wrong. Please try again."}`)
-            }
-        } catch (error) {
-            console.error("Submission error:", error)
-            message.error("❌ Submission failed. Please check your connection and try again.")
-        } finally {
-            setLoading(false)
-        }
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
     }
+    setToast(null)
+  }, [])
 
-    return (
-        <section id="contact" className="py-24 sm:py-36 px-4 sm:px-6 lg:px-8 bg-transparent relative">
+  const showToast = useCallback((type: 'success' | 'error', text: string) => {
+    toastIdRef.current += 1
+    setToast({ id: toastIdRef.current, type, text })
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null)
+      toastTimerRef.current = null
+    }, TOAST_DURATION_MS)
+  }, [])
 
-            <div className="max-w-7xl mx-auto">
-                {/* Section Header */}
-                <div className="mb-20 text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                    >
-                        <span className="text-primary font-mono text-xs tracking-widest uppercase bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
-                            Get In Touch
-                        </span>
-                        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mt-4 tracking-tight">
-                            Let's build something great.
-                        </h2>
-                        <p className="text-slate-400 text-sm mt-3 max-w-md mx-auto">
-                            Get in touch with Manas Kumar, a Full Stack Developer based in Noida, India, to discuss your Next.js and Node.js developer opportunities.
-                        </p>
-                    </motion.div>
-                </div>
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    }
+  }, [])
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('manas@techsunset.com')
+      setCopied(true)
+      showToast('success', 'Email address copied to clipboard.')
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1800)
+    } catch {
+      showToast('error', 'Could not copy email. Please copy manas@techsunset.com manually.')
+    }
+  }
 
-                    {/* Left details grid card (Span 4) */}
-                    <motion.div
-                        initial={{ opacity: 0, x: -25 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                        className="lg:col-span-5 space-y-6"
-                    >
-                        <div className="grid grid-cols-2 gap-4">
-                            {/* Card 1: Email */}
-                            <a href="mailto:manas@techsunset.com" className="p-6 rounded-2xl bg-slate-900/30 border border-white/5 hover:border-primary/20 hover:bg-slate-900/50 transition-all duration-300 shadow-sm flex flex-col justify-between group h-[150px]">
-                                <div className="h-9 w-9 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary group-hover:border-primary/30 transition-colors">
-                                    <Mail className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">Email</span>
-                                    <span className="text-base font-bold text-white block truncate">manas@techsunset.com</span>
-                                </div>
-                            </a>
+  return (
+    <footer id="contact" className="relative bg-[#f5f6fc] text-slate-900 overflow-hidden">
+      <ToastBanner toast={toast} onDismiss={dismissToast} />
 
-                            {/* Card 2: LinkedIn */}
-                            <a href="https://www.linkedin.com/in/manas-kumar-6a831b1a0/" target="_blank" rel="noopener noreferrer" className="p-6 rounded-2xl bg-slate-900/30 border border-white/5 hover:border-primary/20 hover:bg-slate-900/50 transition-all duration-300 shadow-sm flex flex-col justify-between group h-[150px]">
-                                <div className="h-9 w-9 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary group-hover:border-primary/30 transition-colors">
-                                    <Linkedin className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">LinkedIn</span>
-                                    <span className="text-base font-bold text-white block truncate">manas-kumar</span>
-                                </div>
-                            </a>
-
-                            {/* Card 3: GitHub */}
-                            <a href="https://github.com/manaskumar9926" target="_blank" rel="noopener noreferrer" className="p-6 rounded-2xl bg-slate-900/30 border border-white/5 hover:border-primary/20 hover:bg-slate-900/50 transition-all duration-300 shadow-sm flex flex-col justify-between group h-[150px]">
-                                <div className="h-9 w-9 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary group-hover:border-primary/30 transition-colors">
-                                    <Github className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">GitHub</span>
-                                    <span className="text-base font-bold text-white block truncate">manaskumar9926</span>
-                                </div>
-                            </a>
-
-                            {/* Card 4: WhatsApp */}
-                            <a href="https://wa.me/919217197294" target="_blank" rel="noopener noreferrer" className="p-6 rounded-2xl bg-slate-900/30 border border-white/5 hover:border-primary/20 hover:bg-slate-900/50 transition-all duration-300 shadow-sm flex flex-col justify-between group h-[150px]">
-                                <div className="h-9 w-9 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary group-hover:border-primary/30 transition-colors">
-                                    <MessageSquare className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">WhatsApp</span>
-                                    <span className="text-base font-bold text-white block truncate">+91 9217197294</span>
-                                </div>
-                            </a>
-
-                            {/* Card 5: Phone */}
-                            <a href="tel:+919217197294" className="p-6 rounded-2xl bg-slate-900/30 border border-white/5 hover:border-primary/20 hover:bg-slate-900/50 transition-all duration-300 shadow-sm flex flex-col justify-between group h-[150px]">
-                                <div className="h-9 w-9 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary group-hover:border-primary/30 transition-colors">
-                                    <Phone className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">Phone</span>
-                                    <span className="text-base font-bold text-white block truncate">+91 9217197294</span>
-                                </div>
-                            </a>
-
-                            {/* Card 6: Location */}
-                            <div className="p-6 rounded-2xl bg-slate-900/30 border border-white/5 hover:border-white/10 hover:bg-slate-900/40 transition-all duration-300 shadow-sm flex flex-col justify-between h-[150px]">
-                                <div className="h-9 w-9 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary">
-                                    <MapPin className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-widest block mb-1">Location</span>
-                                    <span className="text-base font-bold text-white block truncate">Noida, India</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Professional Availability Card */}
-                        <div className="p-6 rounded-2xl border border-white/5 bg-slate-900/25 backdrop-blur-sm relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-cyan-500/5 opacity-30 pointer-events-none" />
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10 text-left">
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest block">Availability</span>
-                                    <span className="text-sm font-semibold text-emerald-400 flex items-center gap-1.5">
-                                        <span className="relative flex h-2 w-2">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                                        </span>
-                                        Open to Opportunities
-                                    </span>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest block">Location</span>
-                                    <span className="text-sm font-semibold text-white">Noida, India</span>
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
-
-                    {/* Right Form widget (Span 7) */}
-                    <motion.div
-                        initial={{ opacity: 0, x: 25 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                        className="lg:col-span-7"
-                    >
-                        <div className="p-8 md:p-10 rounded-[32px] bg-slate-900/40 border border-white/5 backdrop-blur-xl relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-1">
-                                            Your Name
-                                        </label>
-                                        <Input
-                                            type="text"
-                                            placeholder="Enter your full name"
-                                            className="bg-slate-950/65 border-white/20 focus-visible:ring-0 focus-visible:ring-offset-0 text-white placeholder:text-slate-500 h-14 rounded-xl text-base px-4.5 transition-all focus:border-cyan-400/50 focus-visible:border-cyan-400/50"
-                                            {...register("fullname")}
-                                        />
-                                        {errors.fullname && (
-                                            <p className="text-[10px] text-rose-500 mt-1.5 ml-1 font-mono">{errors.fullname.message}</p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-1">
-                                            Email Address
-                                        </label>
-                                        <Input
-                                            type="email"
-                                            placeholder="Enter your email address"
-                                            className="bg-slate-950/65 border-white/20 focus-visible:ring-0 focus-visible:ring-offset-0 text-white placeholder:text-slate-500 h-14 rounded-xl text-base px-4.5 transition-all focus:border-cyan-400/50 focus-visible:border-cyan-400/50"
-                                            {...register("email")}
-                                        />
-                                        {errors.email && (
-                                            <p className="text-[10px] text-rose-500 mt-1.5 ml-1 font-mono">{errors.email.message}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-1">
-                                        Subject
-                                    </label>
-                                    <Input
-                                        type="text"
-                                        placeholder="What would you like to discuss?"
-                                        className="bg-slate-950/65 border-white/20 focus-visible:ring-0 focus-visible:ring-offset-0 text-white placeholder:text-slate-500 h-14 rounded-xl text-base px-4.5 transition-all focus:border-cyan-400/50 focus-visible:border-cyan-400/50"
-                                        {...register("subject")}
-                                    />
-                                    {errors.subject && (
-                                        <p className="text-[10px] text-rose-500 mt-1.5 ml-1 font-mono">{errors.subject.message}</p>
-                                    )}
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 ml-1">
-                                        Message
-                                    </label>
-                                    <Textarea
-                                        placeholder="Tell me about your project, idea, or opportunity..."
-                                        rows={5}
-                                        className="bg-slate-950/65 border-white/20 focus-visible:ring-0 focus-visible:ring-offset-0 text-white placeholder:text-slate-500 rounded-2xl text-base p-4.5 transition-all focus:border-cyan-400/50 focus-visible:border-cyan-400/50 resize-none min-h-[140px]"
-                                        {...register("message")}
-                                    />
-                                    {errors.message && (
-                                        <p className="text-[10px] text-rose-500 mt-1.5 ml-1 font-mono">{errors.message.message}</p>
-                                    )}
-                                </div>
-
-                                <Button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="w-full bg-white hover:bg-slate-200 text-slate-950 font-bold py-6 rounded-2xl shadow-lg hover:shadow-white/5 transition-all flex items-center justify-center gap-2 text-sm sm:text-base active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none"
-                                >
-                                    {loading ? "Sending..." : (
-                                        <>
-                                            <Send className="w-4 h-4" />
-                                            <span>Send Message</span>
-                                        </>
-                                    )}
-                                </Button>
-
-                                <div className="flex items-center justify-center gap-2 text-xs text-slate-500 font-mono mt-4">
-                                    <span className="relative flex h-2 w-2">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                                    </span>
-                                    <span>Usually responds within 24 hours.</span>
-                                </div>
-                            </form>
-                        </div>
-                    </motion.div>
-
-                </div>
+      {/* Main CTA Footer Band */}
+      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 pt-10 pb-8 sm:pt-12 sm:pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-6 items-center">
+          {/* LEFT: Heading */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.5 }}
+            className="md:col-span-4 text-center md:text-left"
+          >
+            <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-slate-800 tracking-wide mb-2.5">
+              <span className="inline-block w-1.5 h-3.5 rounded-full bg-indigo-600" />
+              <span>Get in Touch</span>
             </div>
-        </section>
-    )
-}
 
-function ContactItem({
-    icon: Icon,
-    label,
-    value,
-    href,
-    sub
-}: {
-    icon: any
-    label: string
-    value: string
-    href?: string
-    sub?: string
-}) {
-    const Component = href ? 'a' : 'div'
-    const extraProps = href ? { href, target: "_blank", rel: "noopener noreferrer" } : {}
+            <h2 className="text-[28px] sm:text-[34px] lg:text-[36px] font-extrabold leading-[1.12] tracking-[-0.03em] text-slate-950">
+              Let&apos;s Build
+              <br />
+              Something Great{' '}
+              <span className="text-indigo-gradient-light">Together.</span>
+            </h2>
 
-    return (
-        <div className="flex gap-4 items-start group/item">
-            <div className="h-10 w-10 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center text-primary group-hover/item:border-primary/40 transition-colors duration-300">
-                <Icon className="w-4.5 h-4.5" />
+            <p className="text-[15px] text-slate-700 mt-3 leading-relaxed">
+              Open to full-stack roles, product builds, and technical collaborations.
+            </p>
+          </motion.div>
+
+          {/* CENTER-LEFT: Dark Contact Button */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="md:col-span-2 flex justify-center"
+          >
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#10121a] hover:bg-[#1e2130] text-white text-sm font-semibold shadow-[0_12px_28px_-10px_rgba(15,23,42,0.45)] transition-all hover:-translate-y-0.5 whitespace-nowrap"
+            >
+              <span>Contact Me</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </motion.div>
+
+          {/* CENTER-RIGHT: Contact Details & Socials */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.14 }}
+            className="md:col-span-3 flex flex-col items-center md:items-start gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+              <a
+                href="mailto:manas@techsunset.com"
+                className="inline-flex items-center gap-2.5 text-[14px] font-medium text-slate-900 hover:text-indigo-700 transition-colors"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-800 shadow-sm shrink-0">
+                  <Mail className="w-3.5 h-3.5" />
+                </span>
+                <span className="px-2.5 py-1 rounded-md bg-slate-200/80 text-slate-900 font-medium break-all sm:break-normal">
+                  manas@techsunset.com
+                </span>
+              </a>
+              <button
+                type="button"
+                onClick={copyEmail}
+                aria-label={copied ? 'Email address copied' : 'Copy email address'}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-indigo-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
             </div>
-            <div>
-                <span className="text-[9px] font-mono font-bold text-slate-500 uppercase tracking-widest block mb-0.5">{label}</span>
-                <Component
-                    {...extraProps}
-                    className={cn(
-                        "text-sm sm:text-base font-bold text-white block",
-                        href && "hover:text-primary transition-colors cursor-pointer"
-                    )}
-                >
-                    {value}
-                </Component>
-                {sub && <span className="text-xs text-slate-500 mt-0.5 block">{sub}</span>}
+
+            <a
+              href="tel:+919217197294"
+              className="inline-flex items-center gap-2.5 text-[14px] font-medium text-slate-900 hover:text-indigo-700 transition-colors"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-800 shadow-sm shrink-0">
+                <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+              <span>+91 92171 97294</span>
+            </a>
+
+            <div className="inline-flex items-center gap-2.5 text-[14px] font-medium text-slate-800">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-800 shadow-sm">
+                <MapPin className="w-3.5 h-3.5" />
+              </span>
+              <span>Noida, India</span>
             </div>
+
+            <div className="flex items-center gap-3 pt-2">
+              {socials.map((s) => {
+                const Icon = s.Icon
+                return (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target={s.href.startsWith('http') ? '_blank' : undefined}
+                    rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    aria-label={s.label}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-slate-800 hover:text-indigo-600 hover:bg-white hover:shadow-sm transition-all"
+                  >
+                    <Icon className="w-[17px] h-[17px]" />
+                  </a>
+                )
+              })}
+            </div>
+          </motion.div>
+
+          {/* FAR RIGHT: Translucent 3D Glass Envelope */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.55, delay: 0.2 }}
+            className="md:col-span-3 flex justify-center md:justify-end"
+          >
+            <div className="relative w-[220px] sm:w-[250px] aspect-[4/3]">
+              <Image
+                src="/images/glass-envelope.webp"
+                alt="Translucent 3D glass envelope"
+                fill
+                sizes="250px"
+                className="object-contain mix-blend-multiply select-none"
+              />
+            </div>
+          </motion.div>
         </div>
-    )
+      </div>
+
+      {/* Bottom Legal Bar */}
+      <div className="border-t border-slate-200/90 bg-[#f5f6fc]">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-10 py-4 flex items-center justify-center text-[13px] font-medium text-slate-600">
+          <p>© {new Date().getFullYear()} Manas Kumar. All rights reserved.</p>
+        </div>
+      </div>
+
+      {/* Interactive Contact Form Modal (form & validation lazy-loaded on open) */}
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Let's Talk"
+        subtitle="Reach out about a role, project, or collaboration — I'll reply within 24 hours."
+        maxWidthClass="max-w-xl"
+        theme="light"
+      >
+        {modalOpen && (
+          <ContactFormModal
+            onNotify={showToast}
+            onSuccess={() => setModalOpen(false)}
+          />
+        )}
+      </Modal>
+    </footer>
+  )
 }

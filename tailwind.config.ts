@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
 	darkMode: ["class"],
@@ -56,6 +57,9 @@ export default {
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'
 			},
+			transitionTimingFunction: {
+				apple: 'cubic-bezier(0.22, 1, 0.36, 1)',
+			},
 			animation: {
 				'float': 'float 6s ease-in-out infinite',
 				'float-delayed': 'float 6s ease-in-out 3s infinite',
@@ -69,5 +73,5 @@ export default {
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [tailwindcssAnimate],
 } satisfies Config;

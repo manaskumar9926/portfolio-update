@@ -1,10 +1,16 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useSyncExternalStore } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 
+const emptySubscribe = () => () => {}
+
 export default function CursorGlow() {
-    const [mounted, setMounted] = React.useState(false)
+    const mounted = useSyncExternalStore(
+        emptySubscribe,
+        () => true,
+        () => false
+    )
     const mouseX = useMotionValue(0)
     const mouseY = useMotionValue(0)
 
@@ -14,7 +20,6 @@ export default function CursorGlow() {
     const smoothY = useSpring(mouseY, springConfig)
 
     useEffect(() => {
-        setMounted(true)
         const handleMouseMove = (e: MouseEvent) => {
             mouseX.set(e.clientX)
             mouseY.set(e.clientY)

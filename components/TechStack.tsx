@@ -5,7 +5,6 @@ import { motion } from 'framer-motion'
 import NestJSLogo from './NestJSLogo'
 import {
     Cpu,
-    Layers,
     Database,
     Terminal,
     Cloud,
@@ -20,7 +19,7 @@ const techStackList = [
     {
         name: "Next.js",
         color: "group-hover:text-white group-hover:border-white/20 group-hover:bg-white/5",
-        icon: (props: any) => (
+        icon: (props: React.SVGProps<SVGSVGElement>) => (
             <svg viewBox="0 0 180 180" className={props.className} fill="currentColor">
                 <path d="M141.4 122.9L64.9 31.2c-2.3 0-4.3 1.8-4.3 4.1v109.4c0 2.3 1.9 4.1 4.1 4.1h7.7c2.3 0 4.1-1.9 4.1-4.1V58.7l65.8 77.9c1 .9 2.5 1.4 3.8 1.4h4.1c2.3 0 4.1-1.9 4.1-4.1V35.3c0-2.3-1.9-4.1-4.1-4.1h-7.7c-2.3 0-4.1 1.9-4.1 4.1v76.8c0 3.7.8 7.3.8 10.8z" />
             </svg>
@@ -29,7 +28,7 @@ const techStackList = [
     {
         name: "React",
         color: "group-hover:text-cyan-400 group-hover:border-cyan-400/20 group-hover:bg-cyan-400/5",
-        icon: (props: any) => (
+        icon: (props: React.SVGProps<SVGSVGElement>) => (
             <svg viewBox="-11.5 -10.23174 23 20.46348" className={props.className} fill="none" stroke="currentColor" strokeWidth="1">
                 <circle cx="0" cy="0" r="2.05" fill="currentColor" />
                 <g stroke="currentColor">
@@ -63,7 +62,7 @@ const techStackList = [
     {
         name: "PostgreSQL",
         color: "group-hover:text-blue-400 group-hover:border-blue-400/20 group-hover:bg-blue-400/5",
-        icon: (props: any) => (
+        icon: (props: React.SVGProps<SVGSVGElement>) => (
             <svg viewBox="0 0 128 128" className={props.className} fill="currentColor">
                 <path d="M90.8 19.3c-2.3-5.3-7.5-8.9-13.6-9-6.3-.1-12 3.1-15 8.1-1-1.7-2.6-3-4.5-3.8-3.4-1.3-7.2-1.1-10.4.7-2.5 1.4-4.5 3.6-5.8 6.2-1.8-1-3.9-1.5-6.1-1.5-6.4 0-11.8 4.7-12.7 11-.1.4-.1.8-.1 1.2 0 4.1 1.9 7.9 5.2 10.4l1.2.9c-.3 1.9-.3 3.8-.1 5.8.5 4.8 2.6 9.3 5.9 12.8 1 1 2.1 2 3.3 2.8 1.1 1.9 2.8 3.5 4.8 4.6 3 1.6 6.5 2.1 9.9 1.4.9-.2 1.8-.5 2.7-.9 2 1.8 4.5 2.8 7.2 2.8 5.7 0 10.4-4.3 11-9.9v-.7c1.7.3 3.5.3 5.2-.1 4.8-.9 9-3.7 11.8-7.7 2.1-3.1 3.2-6.7 3.2-10.5 0-7.3-4.3-13.9-10.9-16.7 1.6-2.5 2.4-5.4 2.4-8.4.1-3.5-1.1-6.9-3.2-9.6zm-13.6 6c3.8.1 7 2.2 8.5 5.5 1.5 3.3 1 7.2-1.3 10-1.8 2.2-4.6 3.4-7.5 3.4H74c-4.9 0-8.9-4-8.9-8.9s4-8.9 8.9-8.9c1.1 0 2.2.3 3.2.9z" />
             </svg>

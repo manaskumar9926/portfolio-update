@@ -2,154 +2,146 @@
 @tailwind components;
 @tailwind utilities;
 
-
-
 @layer base {
   :root {
-    /* 
-      Forcing Dark Theme by default for the "Premium Developer" look.
-      Using Deep Blue/Charcoal palette.
-    */
-    --background: 222 47% 11%;
-    /* #0f172a - Slate 900 */
-    --foreground: 210 40% 98%;
-    /* Slate 50 */
+    --background: 240 20% 3%;
+    --foreground: 220 20% 98%;
+    --card: 240 20% 6%;
+    --card-foreground: 220 20% 98%;
+    --popover: 240 20% 6%;
+    --popover-foreground: 220 20% 98%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 33% 14%;
+    --secondary-foreground: 220 20% 98%;
+    --muted: 228 24% 16%;
+    --muted-foreground: 220 14% 65%;
+    --accent: 239 84% 67%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 228 20% 18%;
+    --input: 228 20% 18%;
+    --ring: 239 84% 67%;
+    --radius: 0.75rem;
 
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 199 89% 48%;
-    /* Sky 500 for glow */
-    --primary-foreground: 222 47.4% 11.2%;
-
-    --secondary: 217 33% 17%;
-    /* Slate 800 */
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 199 89% 48%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 199 89% 48%;
-
-    --radius: 0.5rem;
-
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    /* Signature surface palette */
+    --surface-void: #06060a;
+    --surface-dark: #0c0d13;
+    --surface-light: #f6f7fc;
+    --accent-indigo: #6366f1;
+    --accent-periwinkle: #818cf8;
   }
 
-  .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 199 89% 48%;
-    --primary-foreground: 222 47.4% 11.2%;
-
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 199 89% 48%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 199 89% 48%;
-  }
-}
-
-@layer utilities {
-  .glass {
-    background: rgba(15, 23, 42, 0.6);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .glass-card {
-    background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.6));
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  }
-
-  .text-glow {
-    text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
-  }
-
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-
-  .transform-style-3d {
-    transform-style: preserve-3d;
-  }
-
-  .backface-hidden {
-    backface-visibility: hidden;
-  }
-
-  .rotate-y-180 {
-    transform: rotateY(180deg);
-  }
-}
-
-
-
-@layer base {
   * {
-    @apply border-border outline-offset-4;
+    @apply border-border;
   }
 
   html {
-    @media (prefers-reduced-motion: no-preference) {
-      scroll-behavior: smooth;
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
     }
   }
 
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--surface-void);
+    color: #f8fafc;
+    font-family: var(--font-plus-jakarta), var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   :focus-visible {
-    @apply outline-2 outline-primary outline-offset-2;
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
   }
 }
 
+@layer utilities {
+  .text-indigo-gradient {
+    background: linear-gradient(135deg, #8b88ff 0%, #6366f1 55%, #5b5fe6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
+  .text-indigo-gradient-light {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 65%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
-/* Hide scrollbar cross-browser */
+  .text-silver-gradient {
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 55%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass-badge-light {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(238, 240, 252, 0.72));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 20px 40px -12px rgba(30, 27, 75, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .tech-tile-light {
+    background: linear-gradient(180deg, #ffffff 0%, #fafbff 100%);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow:
+      0 12px 28px -12px rgba(15, 23, 42, 0.08),
+      0 2px 6px rgba(15, 23, 42, 0.03);
+  }
+
+  .project-card-highlight {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f6fc 100%);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.95),
+      0 20px 60px -12px rgba(129, 140, 248, 0.42),
+      0 0 36px rgba(255, 255, 255, 0.14);
+  }
+
+  /* Refined frosted glass surfaces for navigation */
+  .nav-glass-pill {
+    background: rgba(14, 15, 22, 0.52);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-glass-bar {
+    background: rgba(12, 13, 20, 0.76);
+    backdrop-filter: blur(24px) saturate(175%);
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 10px 30px -12px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  .nav-active-pill {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+}
+
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
 .hide-scrollbar {
   -ms-overflow-style: none;
-  /* IE and Edge */
   scrollbar-width: none;
-  /* Firefox */
 }
